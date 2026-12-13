@@ -1,3 +1,4 @@
+const APP_VERSION='1.0.0'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -1184,6 +1185,7 @@ $('unreppg').onclick=async()=>{const p=pages[cur];if(!p.rep)return;$('unreppg').
 
 
 $('par').onchange=()=>{if(!book)return;book.par=+$('par').value;saveBook()};
+$('ver').textContent='v'+APP_VERSION;$('ver').title='PDF → EPUB '+APP_VERSION;
 /* text pane zoom, kept between visits */
 {const set=v=>{v=Math.max(60,Math.min(220,+v||100));$('textbox').style.setProperty('--tz',v/100);$('tzoom').value=v;$('tzoomv').textContent=v+'%'};
   let v0=100;try{v0=+localStorage.getItem('p2e_tzoom')||100}catch(e){}set(v0);

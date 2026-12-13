@@ -9,6 +9,10 @@ Turns a scanned or digital PDF book into an EPUB e-book. It's built for Hebrew: 
 
 Everything stays in your browser. Books are saved in the browser's own storage (IndexedDB), and nothing is uploaded except the page images sent to Claude.
 
+## Version
+
+The version shows at the top of the app, next to "PDF → EPUB" (for example `v1.0.0`). Each release is listed in [CHANGELOG.md](CHANGELOG.md) and tagged in git. To check you're on the latest, compare the number in the app with the newest entry there.
+
 ## Two ways to run it
 
 ### A. Inside Claude: all features
