@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF to EPUB · Hebrew</title>
+<meta name="claude:search" content="A converter that turns PDF books, scanned or digital, into EPUB e-books, with strong Hebrew right-to-left support. Pages are recognized in the browser with Tesseract OCR; uncertain words are queued and can be corrected by hand or sent to Claude in small batches. It looks like a printer's proof desk: page scan beside editable text, then an export screen for title, cover and chapters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: a calm, exact workbench; IDEA: a printer's proof desk; PICTURE: the page scan beside its typeset proof;
+   COLOUR: paper and ink, proofreader's red for doubt, green for corrections; TYPE: Frank Ruhl Libre for book text, Assistant for UI;
+   LAYOUT: top bar with steps, one working view at a time */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#151412);--paper:light-dark(#fffefb,#1e1d1a);--ink:light-dark(#1c1b19,#ecE8df);--mute:light-dark(#6c675e,#a29c90);--line:light-dark(#e3ded3,#34312c);--acc:light-dark(#1d4ed8,#8fb0ff);--acc-bg:light-dark(#e8eefc,#1f2a44);--red:light-dark(#c2361c,#ff8a73);--red-bg:light-dark(#fbe7e2,#3a1f19);--grn:light-dark(#18794e,#6fd3a2);--grn-bg:light-dark(#e2f4ea,#173126);--blu-bg:light-dark(#e6effd,#1b2740);--amb:light-dark(#8a5a00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+button:hover{border-color:var(--mute)}button.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=number],select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 10px;font-size:16px}
+.book{font-family:"Frank Ruhl Libre","David Libre",serif}
+.hide{display:none!important}.mute{color:var(--mute)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:18px;white-space:nowrap}.brand b{color:var(--red)}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps button{border:0;background:none;min-height:36px;color:var(--mute);border-radius:8px}
+.steps button.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.steps button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:12px;margin-inline-end:6px}
+.lang{margin-inline-start:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;border-radius:0;min-height:34px}.lang button.on{background:var(--ink);color:var(--paper)}
+.bookname{font-size:14px;color:var(--mute);max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:clamp(16px,3vw,32px) max(3vw,14px);max-width:1400px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;z-index:50;font-size:15px}
+</style>
+<header class="top">
+  <div class="brand">PDF <b>→</b> EPUB</div>
+  <nav class="steps" id="steps">
+    <button data-v="load"><span class="n">1</span><span data-t="s_load"></span></button>
+    <button data-v="run"><span class="n">2</span><span data-t="s_run"></span></button>
+    <button data-v="review"><span class="n">3</span><span data-t="s_review"></span></button>
+    <button data-v="export"><span class="n">4</span><span data-t="s_export"></span></button>
+  </nav>
+  <span class="bookname" id="bookname"></span>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="he">עברית</button><button data-lang="en">English</button>
+  </div>
+</header>
+
+<main>
+<!-- LOAD -->
+<style>
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:clamp(28px,5vw,56px);text-align:center;background:var(--paper);cursor:pointer;transition:border-color .15s}
+.drop.over{border-color:var(--acc);background:var(--acc-bg)}
+.drop .big{font-size:22px;font-weight:600;margin:10px 0 4px}
+.lib{display:grid;gap:8px;margin-top:10px}
+.lib .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.lib .row .nm{font-weight:600;flex:1}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;margin-top:18px}
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}}
+.thumbs{--tw:92px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw),1fr));gap:10px;max-height:62vh;overflow:auto;padding:4px}
+.th{position:relative;border:1px solid var(--line);border-radius:6px;background:#fff;aspect-ratio:.7;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.th canvas{width:100%;height:100%;object-fit:contain}
+.th .tag{position:absolute;bottom:4px;inset-inline-start:4px;font-size:11px;padding:1px 6px;border-radius:5px;background:var(--blu-bg);color:var(--acc)}
+.th .tag.scan{background:#f1ede4;color:#6b5a2e}
+.th .no{position:absolute;top:3px;inset-inline-end:5px;font-size:11px;color:#777}
+.th .mag{position:absolute;top:3px;inset-inline-start:3px;min-height:28px;width:28px;padding:0;border-radius:6px;font-size:15px;background:rgba(255,255,255,.92);color:#222;border:1px solid #ccc;z-index:2}
+.th.skip{opacity:.3}.th.skip .mag{opacity:1}.th.skip::after{content:"✕";position:absolute;font-size:34px;color:var(--red)}
+.opt{display:grid;gap:14px}.opt label.l{font-weight:600;display:block;margin-bottom:4px}
+.radio{display:grid;gap:6px}.radio label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.radio label:has(input:checked){border-color:var(--acc);background:var(--acc-bg)}
+.radio small{display:block;color:var(--mute);font-size:13px}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}label.inline{flex-wrap:nowrap;align-items:flex-start}label.inline input{margin-top:5px;flex:none}
+</style>
+<section id="v-load">
+  <h1 data-t="load_h"></h1>
+  <p class="mute" data-t="load_p" style="max-width:70ch;margin:0 0 18px"></p>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
+    <div style="font-size:40px">📖</div>
+    <div class="big" data-t="drop_big"></div>
+    <div class="mute sm" data-t="drop_small"></div>
+  </label>
+  <div id="libwrap" class="hide" style="margin-top:22px"><h2 data-t="saved_books"></h2><div class="lib" id="lib"></div></div>
+
+  <div id="setup" class="setup hide">
+    <div class="card">
+      <div class="inline" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0" data-t="pages_h"></h2>
+        <span class="inline sm"><label class="inline" style="flex-wrap:nowrap"><span data-t="thumb_size"></span><input type="range" id="tsize" min="80" max="320" step="10" value="92"></label><span class="mute" id="pgsum"></span></span>
+      </div>
+      <p class="sm mute" style="margin:0 0 10px" data-t="pages_hint"></p>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="card opt">
+      <div><label class="l" data-t="niqqud"></label>
+        <div class="radio" id="niqsel">
+          <label><input type="radio" name="niq" value="none" checked><span><span data-t="n_none"></span><small data-t="n_none_d"></small></span></label>
+          <label><input type="radio" name="niq" value="partial"><span><span data-t="n_partial"></span><small data-t="n_partial_d"></small></span></label>
+          <label><input type="radio" name="niq" value="full"><span><span data-t="n_full"></span><small data-t="n_full_d"></small></span></label>
+        </div>
+        <label class="inline" style="margin-top:8px"><input type="checkbox" id="dropniq"> <span data-t="drop_niq"></span></label></div>
+      <div><label class="l" data-t="cmode"></label>
+        <div class="radio" id="csel">
+          <label><input type="radio" name="cm" value="mix" checked><span><span data-t="c_mix"></span><small id="c_mix_d"></small></span></label>
+          <label><input type="radio" name="cm" value="all"><span><span data-t="c_all"></span><small data-t="c_all_d"></small></span></label>
+        </div>
+        <p class="sm mute" id="cnote" style="margin:6px 0 0"></p></div>
+      <label class="inline"><input type="checkbox" id="usetext" checked> <span data-t="use_text"></span></label>
+      <label class="inline"><input type="checkbox" id="clean" checked> <span data-t="clean"></span></label>
+      <label class="inline" style="margin-inline-start:24px"><input type="checkbox" id="dewarp" checked> <span data-t="dewarp"></span></label>
+      <label class="inline" style="margin-inline-start:24px"><input type="checkbox" id="autoup" checked> <span data-t="autoup"></span></label>
+      <label class="inline"><input type="checkbox" id="figs" checked> <span data-t="figs"></span></label>
+      <label class="inline"><input type="checkbox" id="layout" checked> <span data-t="layout"></span></label>
+      <label class="inline"><input type="checkbox" id="useeng"> <span data-t="use_eng"></span></label>
+      <div><label class="l" for="thr"><span data-t="thr"></span> <span id="thrv"></span></label><input type="range" id="thr" min="40" max="95" step="5" value="70" style="width:100%"></div>
+      <div><label class="l" for="budget" data-t="budget"></label><div class="inline"><input type="number" id="budget" min="0" step="10" value="0" style="width:110px"><span class="sm mute" data-t="cap_hint"></span></div></div>
+      <div class="inline"><label class="l" for="tier" style="margin:0" data-t="tier"></label>
+        <select id="tier"><option value="default" data-t="tier_def"></option><option value="quick" data-t="tier_q"></option></select></div>
+      <button class="pri" id="start" data-t="start"></button>
+    </div>
+  </div>
+</section>
+
+<!-- RUN -->
+<style>
+.prog{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:14px 0}
+.prog>i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.runrow{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px}
+@media(max-width:800px){.runrow{grid-template-columns:minmax(0,1fr)}}
+#runimg{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:200px}
+.log{font-size:13px;color:var(--mute);max-height:220px;overflow:auto;white-space:pre-wrap}
+</style>
+<section id="v-run" class="hide">
+  <h1 data-t="run_h"></h1>
+  <div class="prog"><i id="bar"></i></div>
+  <div class="inline" style="justify-content:space-between"><span id="runtxt" class="mute"></span>
+    <span class="inline"><button id="pause" data-t="pause"></button><button id="toreview" data-t="go_review"></button></span></div>
+  <div class="runrow" style="margin-top:14px">
+    <div>
+      <div class="stats" id="stats"></div>
+      <div class="card"><div class="log" id="log"></div></div>
+    </div>
+    <div><img id="runimg" alt=""></div>
+  </div>
+</section>
+
+<!-- REVIEW -->
+<style>
+.rbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:13px;padding:3px 10px;border-radius:7px;background:var(--line);color:var(--ink);white-space:nowrap}
+.chip.red{background:var(--red-bg);color:var(--red)}.chip.grn{background:var(--grn-bg);color:var(--grn)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.panes{grid-template-columns:minmax(0,1fr)}}
+.scanbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:78vh;overflow:auto}
+.scan{position:relative;margin:0 auto;background:#fff}
+.scan img{display:block;width:100%}
+.scan .bx{position:absolute;margin:-3px -4px;padding:3px 4px;box-sizing:content-box;border-radius:4px;cursor:pointer;background:rgba(255,72,40,.38);mix-blend-mode:multiply}
+.scan .bx.fx{background:rgba(40,190,110,.32)}
+.scan .bx.hot{background:rgba(40,110,255,.4);box-shadow:0 0 0 3px rgba(40,110,255,.55)}
+.scan .bx.fig{margin:0;padding:0;border:2px dashed var(--acc);background:rgba(29,78,216,.06);mix-blend-mode:normal;cursor:default}
+#textbox .tx,#textbox .figp{zoom:var(--tz,1)}.textbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-height:78vh;overflow:auto}
+.blk{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.blk:last-child{border:0}
+.blk select{font-family:Assistant,sans-serif;min-height:32px;font-size:13px;padding:0 6px;align-self:start}
+.blk .tx{font-size:18px;line-height:1.75;padding:2px 6px;border-radius:6px;white-space:pre-wrap}
+.blk.h1 .tx{font-size:24px;font-weight:700;text-align:center}.blk.h2 .tx{font-size:20px;font-weight:600}
+.blk.fn .tx{font-size:15px;color:var(--mute)}.blk.bq .tx{margin-inline:28px;font-size:17px}.blk.vs .tx{font-style:italic}.blk.ct .tx{text-align:center}.blk.li .tx{padding-inline-start:18px}
+.blk.auto{outline:1.5px dotted var(--acc);outline-offset:2px;border-radius:6px}.blk.hotb{background:var(--acc-bg)}.blk.hf .tx{font-size:14px;color:var(--mute);text-decoration:line-through}
+.w{border-radius:3px}.w.q{background:var(--red-bg);color:var(--red);cursor:pointer;box-shadow:inset 0 -2px 0 var(--red)}
+.w.fx{background:var(--grn-bg);color:var(--grn)}.w.cl{background:light-dark(#fdf0d5,#3a2e12);color:var(--amb);cursor:pointer;box-shadow:inset 0 -2px 0 var(--amb)}.chip.amb{background:light-dark(#fdf0d5,#3a2e12);color:var(--amb)}.scan .bx.cl{background:rgba(255,176,0,.45)}.w.au{box-shadow:inset 0 -2px 0 var(--acc)}
+.w.hot{outline:2px solid var(--acc)}
+.dock{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.dock{grid-template-columns:minmax(0,1fr)}}
+.qlist{display:grid;gap:6px;max-height:240px;overflow:auto;margin:8px 0}
+.qi{display:flex;gap:10px;align-items:center;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.qi canvas{height:30px;border-radius:4px;background:#fff;flex:none;max-width:200px}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:var(--acc)}
+.big2{font-size:28px;font-weight:700}
+.pop{position:fixed;z-index:40;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;width:min(360px,92vw);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.pop canvas{width:100%;border-radius:6px;background:#fff;margin-bottom:8px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.apr{display:grid;grid-template-columns:210px minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}.apr canvas{width:100%;height:auto;max-height:52px;object-fit:contain;object-position:right center;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.apr.hfr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto}.apr>div{order:1}.apr>canvas,.apr>span{order:2}.apr>button{order:3}.apr:not(.hfr){grid-template-columns:210px auto minmax(0,1fr) auto}.apr>button.apok{order:1}.apr>canvas,.apr>span{order:2}
+@media(max-width:700px){.apr,.apr:not(.hfr){grid-template-columns:minmax(0,1fr) auto auto}.apr canvas{grid-column:1/-1;max-height:none;order:0}}details.forms{margin-top:2px}details.forms summary{cursor:pointer}.fl{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0}.fl label{display:inline-flex;align-items:center;gap:5px}.fl input{width:auto!important;font-size:14px}.fl .book{font-size:17px}.fr input.book{font-size:18px;padding:6px 8px}.contn{margin-bottom:3px}.linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:inherit;font-weight:400}.sbgap{height:8px;position:relative;margin:0}.sbgap button{position:absolute;inset-inline-start:50%;top:50%;transform:translate(50%,-50%);opacity:0;font-size:12px;padding:1px 10px;border-radius:999px;border:1px dashed var(--line);background:var(--paper);color:var(--mute);font-weight:400;transition:opacity .12s;z-index:2}[dir=ltr] .sbgap button{transform:translate(-50%,-50%)}.sbgap:hover button,.sbgap button:focus{opacity:1}.askbg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:9999}.askbox{background:var(--paper,#fff);color:inherit;border-radius:12px;padding:18px 20px;max-width:440px;width:calc(100% - 40px);box-shadow:0 10px 40px rgba(0,0,0,.25);display:grid;gap:12px;line-height:1.5}.askbox input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;width:8em}.askrow{display:flex;gap:8px;justify-content:flex-end}.frchip{font:inherit;font-size:15px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);cursor:pointer;font-weight:400}.frhit{text-align:start;font-weight:400;padding:4px 6px;display:block;width:100%;background:transparent;border:1px solid var(--line);border-radius:6px}.frhit mark{background:#f6d77a;color:inherit;border-radius:2px}.apr input{font-family:'Frank Ruhl Libre',serif;font-size:19px;width:100%}.apr .o{font-size:12px;color:var(--mute)}
+.nqbar{position:fixed;inset-inline:0;bottom:12px;margin:auto;width:max-content;max-width:96vw;z-index:70;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.nqbar button{min-height:44px;min-width:44px;padding:0 6px;font-family:"Frank Ruhl Libre",serif;font-size:24px;line-height:1}.nqbar button small{display:block;font-family:Assistant,sans-serif;font-size:10px;color:var(--mute);margin-top:2px}.nqbar .x{font-family:Assistant,sans-serif;font-size:13px}
+.btnlike{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}.btnlike:hover{border-color:var(--mute)}label:has(#ecoverfile:focus-visible) .btnlike{outline:2px solid var(--acc)}
+#fitpage.on,#fitwidth.on,#fitfull.on{background:var(--acc-bg);color:var(--acc);border-color:var(--acc)}
+.pause{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--red-bg);color:var(--red);font-size:15px}.pause span{flex:1;min-width:220px}
+.lib .chip{font-size:12px}
+.scanbox{position:relative}.scanbox .big{position:sticky;top:0;float:inline-end;z-index:3;min-height:36px;margin-bottom:-36px;background:var(--paper)}
+.scan img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:60;background:#1b1a18;display:flex;flex-direction:column}
+.lb .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;color:#eee;background:#141311;position:relative;z-index:2}
+.lb .bar button{background:#2a2926;color:#eee;border-color:#444}.lb .bar .sp{flex:1}
+.lb .view{flex:1;overflow:hidden;position:relative;cursor:grab;touch-action:none}.lb .view.drag{cursor:grabbing}
+.lb .pg{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.lb .pg img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.lb .pg .bx{position:absolute;margin:-3px -4px;padding:3px 4px;box-sizing:content-box;border-radius:4px;background:rgba(255,72,40,.38);mix-blend-mode:multiply;cursor:pointer}
+.lb .pg .bx.fx{background:rgba(40,190,110,.32)}.lb .pg .bx.cl{background:rgba(255,176,0,.45)}
+</style>
+<section id="v-review" class="hide">
+  <div class="rbar">
+    <button id="prev" aria-label="Previous page">‹</button>
+    <span class="inline"><span data-t="page"></span> <input type="number" id="pgnum" min="1" style="width:80px"> <span id="pgof" class="mute"></span></span>
+    <button id="next" aria-label="Next page">›</button>
+    <button id="nextq" data-t="next_unsure"></button>
+    <button id="nextlay" data-t="next_lay"></button>
+    <span id="pgchips" class="inline"></span>
+    <span style="flex:1"></span>
+    <span class="inline" role="group"><button id="fitpage" data-t="fit_h"></button><button id="fitwidth" data-t="fit_w"></button><button id="fitfull" data-t="fit_full"></button></span>
+    <label class="inline sm"><span data-t="zoom"></span><input type="range" id="zoom" min="40" max="250" value="100"></label>
+  </div>
+  <div class="rbar">
+    <button id="acceptpg" data-t="accept_pg"></button>
+    <button id="claudepg" data-t="claude_pg"></button>
+    <button id="asimg" data-t="as_img"></button>
+    <button id="skippg" data-t="skip_pg"></button>
+    <button id="rerun" data-t="rerun_pg"></button>
+    <button id="replacepg" data-t="rep_pg" data-tt="rep_tip"></button><button id="unreppg" class="hide" data-t="rep_undo"></button><span id="reptag" class="sm mute hide"></span><input type="file" id="repfile" accept="image/*,application/pdf,.pdf" hidden>
+    <label class="inline sm" style="margin-inline-start:auto"><span data-t="tzoom"></span><input type="range" id="tzoom" min="60" max="220" step="5" value="100" style="width:110px"><span id="tzoomv" class="mute">100%</span></label>
+  </div>
+  <div class="panes">
+    <div class="scanbox"><button class="big" id="bigbtn" data-t="enlarge"></button><div class="scan" id="scan"><img id="scanimg" alt=""></div></div>
+    <div class="textbox book" id="textbox"></div>
+  </div>
+  <div class="dock">
+    <div class="card">
+      <div class="inline" style="justify-content:space-between"><h2 style="margin:0" data-t="queue_h"></h2><span class="sm mute" id="qsum"></span></div>
+      <div class="qlist" id="qlist"></div>
+      <div class="inline">
+        <button class="pri" id="sendq"></button>
+        <button id="sendall"></button>
+        <button id="claudeall" data-t="all_claude" data-tt="all_claude_tip"></button>
+        <label class="inline sm" data-tt="par_tip"><span data-t="par_l"></span><select id="par"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select><span id="parok" class="mute"></span></label>
+        <button id="stopq" class="hide" data-t="stop"></button>
+        <span id="qstatus" class="sm mute"></span>
+      </div>
+      <div class="pause hide" id="qpause"><span id="qpausetxt"></span><button class="pri" id="qresume" data-t="resume_claude"></button></div>
+      <p class="sm mute" id="noclaude" style="margin:8px 0 0" data-t="no_claude"></p>
+    </div>
+    <div class="card">
+      <div class="inline" style="justify-content:space-between"><h2 style="margin:0" data-t="budget_h"></h2><span class="sm mute" data-t="estimated"></span></div>
+      <div class="big2" id="bused"></div>
+      <div class="meter"><i id="bmeter"></i></div>
+      <div class="sm mute" id="bstats" style="line-height:1.9"></div>
+      <details id="frbox" class="fr" style="margin-top:10px"><summary class="sm" data-t="fr_h" style="cursor:pointer"></summary>
+        <div style="display:grid;gap:6px;margin-top:8px"><input id="frq" class="frn book" dir="auto" data-tp="fr_q"><input id="frr" class="frn book" dir="auto" data-tp="fr_r">
+        <div class="sm mute" data-t="fr_tip"></div>
+        <label class="inline sm" style="gap:6px"><input type="checkbox" id="frw"><span data-t="fr_whole"></span></label>
+        <div class="inline" style="gap:8px;flex-wrap:wrap"><button id="frgo" data-t="fr_go" disabled></button><button id="frundo" class="hide" data-t="fr_undo"></button><span class="sm mute" id="frcount"></span></div>
+        <div id="frforms" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"></div><div id="frlist" style="display:grid;gap:3px;max-height:240px;overflow:auto"></div></div></details>
+      <details id="sheet" style="margin-top:10px"><summary class="sm" id="sheetsum" style="cursor:pointer"></summary><div id="sheetlist" style="display:grid;gap:4px;max-height:260px;overflow:auto;margin-top:8px"></div></details>
+    </div>
+  </div>
+  <div class="card hide" id="apcard" style="margin-top:14px">
+    <div class="inline" style="justify-content:space-between"><h2 style="margin:0" id="aph"></h2><span class="inline"><button id="aprecheck" data-t="ap_recheck"></button><button id="apall" data-t="ap_all"></button></span></div>
+    <div id="apwords"><p class="sm mute" style="margin:4px 0 6px" data-t="ap_hint"></p>
+    <label class="inline sm" style="margin-bottom:6px;gap:6px"><input type="checkbox" id="apauto" checked><span data-t="ap_auto"></span><span class="mute" id="apautoN"></span></label>
+    <div class="inline sm hide" id="apthrw" style="margin-bottom:8px"><span data-t="ap_thr"></span><input type="number" id="apthrv" min="0" max="100" value="85" style="width:70px">%<button id="apthr">✓</button></div>
+    <div id="aplist" style="display:grid;gap:8px"></div></div>
+    <div id="aphf" style="display:grid;gap:8px;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- EXPORT -->
+<style>
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media(max-width:900px){.exgrid{grid-template-columns:minmax(0,1fr)}}
+.chap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.chap input[type=text]{width:100%}
+#cover{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+.fld{display:grid;gap:4px;margin-bottom:12px}.fld label{font-weight:600}
+.warn{background:var(--red-bg);color:var(--red);padding:10px 12px;border-radius:8px;font-size:14px;margin-bottom:12px}
+</style>
+<section id="v-export" class="hide">
+  <h1 data-t="export_h"></h1>
+  <div id="exwarn"></div>
+  <div class="exgrid">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="fld"><label for="etitle" data-t="title"></label><input type="text" id="etitle" dir="auto"></div>
+        <div class="fld"><label for="eauthor" data-t="author"></label><input type="text" id="eauthor" dir="auto"></div>
+        <div class="inline" style="gap:18px">
+          <label class="inline"><input type="checkbox" id="efont" checked> <span data-t="embed_font"></span></label>
+          <label class="inline"><span data-t="book_lang"></span> <select id="elang"><option value="he">עברית</option><option value="en">English</option><option value="yi">ייִדיש</option></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="inline" style="justify-content:space-between"><h2 style="margin:0" data-t="chapters"></h2><span class="sm mute" data-t="chap_hint"></span></div>
+        <div id="chaps"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2 data-t="lay_h"></h2>
+        <p class="sm mute" style="margin:0 0 8px" data-t="lay_hint"></p>
+        <div id="laysum" class="inline" style="gap:14px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fld"><label for="ecover" data-t="cover_pg"></label><input type="number" id="ecover" min="1"></div>
+      <div class="inline" style="margin-bottom:10px"><label class="inline" style="cursor:pointer"><input type="file" id="ecoverfile" accept="image/jpeg,image/png,image/webp" class="hide"><span class="btnlike" data-t="cover_own"></span></label><button id="ecoverclear" class="hide" data-t="cover_use_pg"></button></div>
+      <img id="cover" alt="">
+      <button class="pri" id="build" style="width:100%;margin-top:14px" data-t="build"></button>
+      <p class="sm mute" id="buildmsg"></p>
+    </div>
+  </div>
+</section>
+</main>
+<div class="lb hide" id="lb" role="dialog" aria-modal="true">
+  <div class="bar"><button id="lbprev" aria-label="Previous page">‹</button><span id="lbpg"></span><button id="lbnext" aria-label="Next page">›</button>
+    <span class="sp"></span><button id="lbout" aria-label="Zoom out">−</button><span id="lbz" style="min-width:52px;text-align:center"></span><button id="lbin" aria-label="Zoom in">+</button>
+    <button id="lbskip" class="hide"></button><button id="lbfit" data-t="fit_h"></button><button id="lbfitw" data-t="fit_w"></button><button id="lbclose" data-t="close"></button></div>
+  <div class="view" id="lbview"><div class="pg" id="lbp"><img id="lbimg" alt=""></div></div>
+</div>
+<div id="nqbar" class="nqbar hide" role="toolbar" aria-label="Niqqud"></div>
+<div id="toast" class="toast hide" role="status"></div>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/tesseract.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
