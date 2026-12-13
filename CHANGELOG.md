@@ -2,6 +2,25 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.0 — 2026-12-13
+
+Play mode, for scanned plays:
+
+- A new load option, **Play (speaker, speech and stage directions)**.
+- **Reading the layout:**
+  - Speakers are found by their name lines standing furthest out, with the speech indented under them.
+  - Stage directions are found by their deeper indent.
+  - Centered lines stay act and scene titles.
+  - Full-width opening text counts as a direction.
+- **Claude:** when Claude reads whole pages, it returns speaker, speech and direction blocks, keeping line breaks inside songs.
+- **Proofreading:** three new block types (Speaker, Speech, Stage direction) in the menu.
+- **EPUB:**
+  - The speaker's name is semi-bold.
+  - Speech is bold and indented under the name.
+  - Directions are smaller and indented further, with the characters' names in bold.
+  - Notes in brackets are set lighter.
+  - A speech cut by a page turn is joined back together.
+
 ## 1.0.0 — 2026-12-13
 
 First versioned release:

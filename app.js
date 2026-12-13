@@ -1,4 +1,4 @@
-const APP_VERSION='1.0.0'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.0'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -10,7 +10,7 @@ saved_books:'Saved books',resume:'Open',del:'Delete',pages_h:'Pages',pages_hint:
 niqqud:'Niqqud in the book',n_none:'No niqqud',n_none_d:'Plain text.',n_partial:'Partial niqqud',n_partial_d:'Some words are vocalized: names, quotations, hard words.',n_full:'Full niqqud',n_full_d:'Every word is vocalized (children\u2019s books, poetry, sacred texts).',drop_niq:'Remove niqqud in the EPUB',
 cmode:'How Claude helps',c_mix:'Combined (recommended)',c_all:'Full reading (expensive)',c_all_d:'Claude reads every scanned line, around one request per page. Most accurate.',
 c_mix_none:'Tesseract reads everything; Claude only sees unsure words. Cheapest.',c_mix_partial:'Tesseract reads everything; Claude sees unsure words and the words that carry niqqud. Repeated names are fixed once.',c_mix_full:'Not available with full niqqud.',c_mix_drop:'Tesseract reads plain letters; Claude only sees unsure words.',
-c_forced:'With full niqqud almost every word is vocalized, so Claude reads every line. To save, tick \u201cRemove niqqud\u201d.',m_none:'No niqqud',m_none_d:'Tesseract, plus Claude only for unsure words. Cheapest.',m_mixed:'Some words have niqqud (names, quotes)',m_mixed_d:'Claude checks only the words that carry niqqud, plus unsure words. Repeated names are fixed once.',niq_n:'{n} with niqqud',t_li:'List item',cover_own:'Use my own image\u2026',cover_use_pg:'Use a page instead',cover_set:'Cover image set.',cover_bad:'That image can\u2019t be used. Try a JPEG or PNG.',autoup:'Read soft or small text at higher resolution when it helps (tested on sample pages)',cal_start:'Testing reading resolution on {n} sample pages\u2026',cal_up:'Higher resolution helps this book ({a} \u2192 {b} unsure words on the samples): reading at 2800 px.',cal_keep:'Higher resolution doesn\u2019t help this book ({a} vs {b} unsure words on the samples): reading at 2000 px.',t_join:'Part of previous paragraph',join_none:'There\u2019s no paragraph before it to join (it follows a chapter title).',t_bq:'Indented quote',t_vs:'Verse (keeps line breaks)',t_sb:'Scene break',t_ct:'Centered',layout:'Keep layout features (lists, quotes, poems, scene breaks)',next_lay:'Next layout change',no_lay:'No detected layout changes.',lay_h:'Layout',lay_hint:'Detected automatically, marked with a dotted outline in Review. Untick a type to turn it off for the whole book.',fig_n:'{n} picture(s)',t_fig:'Picture',figs:'Extract pictures and place them in the book',m_drop:'Has niqqud, drop it',m_drop_d:'Plain letters only. Near-zero cost.',m_keep:'Has niqqud, keep it',m_keep_d:'Claude reads every scanned line. Costly but exact.',
+c_forced:'With full niqqud almost every word is vocalized, so Claude reads every line. To save, tick \u201cRemove niqqud\u201d.',m_none:'No niqqud',m_none_d:'Tesseract, plus Claude only for unsure words. Cheapest.',m_mixed:'Some words have niqqud (names, quotes)',m_mixed_d:'Claude checks only the words that carry niqqud, plus unsure words. Repeated names are fixed once.',niq_n:'{n} with niqqud',t_li:'List item',cover_own:'Use my own image\u2026',cover_use_pg:'Use a page instead',cover_set:'Cover image set.',cover_bad:'That image can\u2019t be used. Try a JPEG or PNG.',autoup:'Read soft or small text at higher resolution when it helps (tested on sample pages)',cal_start:'Testing reading resolution on {n} sample pages\u2026',cal_up:'Higher resolution helps this book ({a} \u2192 {b} unsure words on the samples): reading at 2800 px.',cal_keep:'Higher resolution doesn\u2019t help this book ({a} vs {b} unsure words on the samples): reading at 2000 px.',t_join:'Part of previous paragraph',join_none:'There\u2019s no paragraph before it to join (it follows a chapter title).',t_bq:'Indented quote',t_vs:'Verse (keeps line breaks)',t_sb:'Scene break',t_ct:'Centered',t_spk:'Speaker',t_say:'Speech',t_dir:'Stage direction',play:'Play (speaker, speech and stage directions)',layout:'Keep layout features (lists, quotes, poems, scene breaks)',next_lay:'Next layout change',no_lay:'No detected layout changes.',lay_h:'Layout',lay_hint:'Detected automatically, marked with a dotted outline in Review. Untick a type to turn it off for the whole book.',fig_n:'{n} picture(s)',t_fig:'Picture',figs:'Extract pictures and place them in the book',m_drop:'Has niqqud, drop it',m_drop_d:'Plain letters only. Near-zero cost.',m_keep:'Has niqqud, keep it',m_keep_d:'Claude reads every scanned line. Costly but exact.',
 use_text:'Use the PDF’s own text when it has one',use_eng:'The book has English passages (turn on only if needed: it can misread Hebrew with niqqud)',clean:'Straighten and clean up scans before reading (OpenCV)',dewarp:'Flatten curved pages (photos of open books)',skew_n:'straightened {n}°',warp_n:'flattened',thr:'Mark words below this confidence:',budget:'Limit Claude requests for this book',cap_hint:'0 = no limit',resume_claude:'Resume',p_paused:'Claude paused',
  p_limit:'Your Claude usage limit was reached ({when}). {n} unsure words are waiting. When your usage resets, click Resume: it picks up where it stopped, even after closing the app.',p_busy:'Claude was busy ({when}). {n} unsure words are waiting. Click Resume to try again.',p_cap:'This book reached its limit of {cap} Claude requests. Raise or clear the limit on the Load screen to continue.',
  req_n:'{n} requests',req_1:'1 request',req_of:'of {n}',no_cap:'no limit',tok_used:'{n} requests to Claude so far',tier:'Claude model',tier_def:'Balanced (better reading)',tier_q:'Fast (cheaper on limits)',start:'Start recognition',
@@ -35,7 +35,7 @@ saved_books:'ספרים שמורים',resume:'פתיחה',del:'מחיקה',pages
 niqqud:'ניקוד בספר',n_none:'בלי ניקוד',n_none_d:'טקסט רגיל.',n_partial:'ניקוד חלקי',n_partial_d:'רק חלק מהמילים מנוקדות: שמות, ציטוטים, מילים קשות.',n_full:'ניקוד מלא',n_full_d:'כל מילה מנוקדת (ספרי ילדים, שירה, טקסטים קדושים).',drop_niq:'להסיר את הניקוד ב-EPUB',
 cmode:'איך Claude עוזר',c_mix:'משולב (מומלץ)',c_all:'קריאה מלאה (יקר)',c_all_d:'Claude קורא כל שורה סרוקה, בערך בקשה אחת לדף. הכי מדויק.',
 c_mix_none:'Tesseract קורא הכול; Claude רואה רק מילים מסופקות. הכי זול.',c_mix_partial:'Tesseract קורא הכול; Claude רואה מילים מסופקות ומילים מנוקדות. שם שחוזר מתוקן פעם אחת.',c_mix_full:'לא זמין בניקוד מלא.',c_mix_drop:'Tesseract קורא אותיות בלבד; Claude רואה רק מילים מסופקות.',
-c_forced:'בניקוד מלא כמעט כל מילה מנוקדת, ולכן Claude קורא כל שורה. כדי לחסוך, סמנו "להסיר את הניקוד".',m_none:'בלי ניקוד',m_none_d:'Tesseract, ו-Claude רק למילים מסופקות. הכי זול.',m_mixed:'ניקוד חלקי (שמות, ציטוטים)',m_mixed_d:'Claude בודק רק מילים מנוקדות, ועוד מילים מסופקות. שם שחוזר מתוקן פעם אחת.',niq_n:'{n} מנוקדות',t_li:'פריט ברשימה',cover_own:'תמונה משלי\u2026',cover_use_pg:'להשתמש בדף במקום',cover_set:'תמונת העטיפה נקבעה.',cover_bad:'אי אפשר להשתמש בתמונה הזו. נסו JPEG או PNG.',autoup:'לקרוא טקסט רך או קטן ברזולוציה גבוהה כשזה עוזר (נבדק על דפי דוגמה)',cal_start:'בודק רזולוציית קריאה על {n} דפי דוגמה\u2026',cal_up:'רזולוציה גבוהה עוזרת בספר הזה ({a} \u2190 {b} מילים מסופקות בדוגמאות): קורא ב-2800 פיקסלים.',cal_keep:'רזולוציה גבוהה לא עוזרת בספר הזה ({a} מול {b} מילים מסופקות בדוגמאות): קורא ב-2000 פיקסלים.',t_join:'חלק מהפסקה הקודמת',join_none:'אין פסקה קודמת לחבר אליה (הבלוק בא אחרי כותרת פרק).',t_bq:'ציטוט מוזח',t_vs:'שירה (שומר שבירת שורות)',t_sb:'מעבר סצנה',t_ct:'ממורכז',layout:'לשמור על מבנה (רשימות, ציטוטים, שירים, מעברי סצנה)',next_lay:'שינוי המבנה הבא',no_lay:'לא זוהו שינויי מבנה.',lay_h:'מבנה',lay_hint:'זוהה אוטומטית ומסומן במסגרת מנוקדת בהגהה. בטלו סימון של סוג כדי לכבות אותו בכל הספר.',fig_n:'{n} תמונות',t_fig:'תמונה',figs:'לחלץ תמונות ולשבץ אותן בספר',m_drop:'יש ניקוד, להשמיט',m_drop_d:'אותיות בלבד. כמעט בלי עלות.',m_keep:'יש ניקוד, לשמור',m_keep_d:'Claude קורא כל שורה סרוקה. יקר אבל מדויק.',
+c_forced:'בניקוד מלא כמעט כל מילה מנוקדת, ולכן Claude קורא כל שורה. כדי לחסוך, סמנו "להסיר את הניקוד".',m_none:'בלי ניקוד',m_none_d:'Tesseract, ו-Claude רק למילים מסופקות. הכי זול.',m_mixed:'ניקוד חלקי (שמות, ציטוטים)',m_mixed_d:'Claude בודק רק מילים מנוקדות, ועוד מילים מסופקות. שם שחוזר מתוקן פעם אחת.',niq_n:'{n} מנוקדות',t_li:'פריט ברשימה',cover_own:'תמונה משלי\u2026',cover_use_pg:'להשתמש בדף במקום',cover_set:'תמונת העטיפה נקבעה.',cover_bad:'אי אפשר להשתמש בתמונה הזו. נסו JPEG או PNG.',autoup:'לקרוא טקסט רך או קטן ברזולוציה גבוהה כשזה עוזר (נבדק על דפי דוגמה)',cal_start:'בודק רזולוציית קריאה על {n} דפי דוגמה\u2026',cal_up:'רזולוציה גבוהה עוזרת בספר הזה ({a} \u2190 {b} מילים מסופקות בדוגמאות): קורא ב-2800 פיקסלים.',cal_keep:'רזולוציה גבוהה לא עוזרת בספר הזה ({a} מול {b} מילים מסופקות בדוגמאות): קורא ב-2000 פיקסלים.',t_join:'חלק מהפסקה הקודמת',join_none:'אין פסקה קודמת לחבר אליה (הבלוק בא אחרי כותרת פרק).',t_bq:'ציטוט מוזח',t_vs:'שירה (שומר שבירת שורות)',t_sb:'מעבר סצנה',t_ct:'ממורכז',t_spk:'דובר',t_say:'דיבור',t_dir:'הוראת במה',play:'מחזה (דובר, דיבור והוראות במה)',layout:'לשמור על מבנה (רשימות, ציטוטים, שירים, מעברי סצנה)',next_lay:'שינוי המבנה הבא',no_lay:'לא זוהו שינויי מבנה.',lay_h:'מבנה',lay_hint:'זוהה אוטומטית ומסומן במסגרת מנוקדת בהגהה. בטלו סימון של סוג כדי לכבות אותו בכל הספר.',fig_n:'{n} תמונות',t_fig:'תמונה',figs:'לחלץ תמונות ולשבץ אותן בספר',m_drop:'יש ניקוד, להשמיט',m_drop_d:'אותיות בלבד. כמעט בלי עלות.',m_keep:'יש ניקוד, לשמור',m_keep_d:'Claude קורא כל שורה סרוקה. יקר אבל מדויק.',
 use_text:'להשתמש בטקסט של ה-PDF כשיש',use_eng:'יש בספר קטעים באנגלית (רק אם צריך: זה עלול לשבש עברית מנוקדת)',clean:'ליישר ולנקות סריקות לפני הקריאה (OpenCV)',dewarp:'לשטח דפים מעוקלים (צילומים של ספר פתוח)',skew_n:'יושר {n}°',warp_n:'שוטח',thr:'לסמן מילים מתחת לרמת ביטחון:',budget:'הגבלת מספר הבקשות ל-Claude בספר הזה',cap_hint:'0 = בלי הגבלה',resume_claude:'המשך',p_paused:'Claude מושהה',
  p_limit:'הגעתם למגבלת השימוש ב-Claude ({when}). {n} מילים מסופקות ממתינות. כשהשימוש מתחדש, לחצו "המשך": זה ממשיך מאיפה שעצר, גם אחרי סגירת האפליקציה.',p_busy:'Claude היה עמוס ({when}). {n} מילים מסופקות ממתינות. לחצו "המשך" כדי לנסות שוב.',p_cap:'הספר הגיע למגבלה של {cap} בקשות ל-Claude. אפשר להגדיל או לבטל אותה במסך הטעינה.',
  req_n:'{n} בקשות',req_1:'בקשה אחת',req_of:'מתוך {n}',no_cap:'בלי הגבלה',tok_used:'{n} בקשות ל-Claude עד עכשיו',tier:'מודל Claude',tier_def:'מאוזן (קריאה טובה יותר)',tier_q:'מהיר (חוסך במכסה)',start:'התחלת זיהוי',
@@ -112,7 +112,7 @@ const drop=$('drop');
 drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)openFile(f)});
 $('file').onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=''};
 $('thr').oninput=()=>{$('thrv').textContent=$('thr').value+'%';if(book){book.thr=+$('thr').value;saveBook()}};
-for(const id of['usetext','useeng','budget','tier','clean','dewarp','figs','layout','autoup'])$(id).onchange=()=>{if(!book)return;book.autoUp=$('autoup').checked;book.figs=$('figs').checked;book.layout=$('layout').checked;book.clean=$('clean').checked;book.dewarp=$('dewarp').checked;book.useText=$('usetext').checked;book.eng=$('useeng').checked;book.cap=Math.max(0,Math.round(+$('budget').value||0));if(book.paused&&book.paused.why==='cap')delete book.paused;book.tier=$('tier').value;saveBook()};
+for(const id of['usetext','useeng','budget','tier','clean','dewarp','figs','layout','autoup','play'])$(id).onchange=()=>{if(!book)return;book.play=$('play').checked;book.autoUp=$('autoup').checked;book.figs=$('figs').checked;book.layout=$('layout').checked;book.clean=$('clean').checked;book.dewarp=$('dewarp').checked;book.useText=$('usetext').checked;book.eng=$('useeng').checked;book.cap=Math.max(0,Math.round(+$('budget').value||0));if(book.paused&&book.paused.why==='cap')delete book.paused;book.tier=$('tier').value;saveBook()};
 const readNiqUI=()=>{if(!book)return;book.niq=document.querySelector('input[name=niq]:checked').value;book.dropNiq=$('dropniq').checked;saveBook();syncNiqUI()};
 $('niqsel').onchange=readNiqUI;$('dropniq').onchange=readNiqUI;
 $('csel').onchange=()=>{if(!book)return;const cm=document.querySelector('input[name=cm]:checked');book.claudeAll=!!cm&&cm.value==='all';saveBook();syncNiqUI()};
@@ -130,7 +130,7 @@ async function renderLoad(){
     const d=document.createElement('button');d.textContent=t('del');d.onclick=async()=>{if(!await confirmBox(t('del_q')))return;await deleteBook(b.id);if(book&&book.id===b.id){book=null;pdf=null;pages=[];$('setup').classList.add('hide')}renderLoad()};
     r.append(nm,info);if(b.paused&&b.paused.why!=='cap'){const c=document.createElement('span');c.className='chip red';c.textContent=t('p_paused');r.append(c)}r.append(o,d);lib.append(r)}
   if(book){$('setup').classList.remove('hide');syncSetup()}}
-function syncSetup(){$('parok').textContent=book.parOK?t('par_ok',{n:book.parOK}):'';$('par').value=String(Math.max(1,Math.min(8,+book.par||2)));$('thr').value=book.thr;$('thrv').textContent=book.thr+'%';$('usetext').checked=book.useText;$('clean').checked=book.clean!==false;$('figs').checked=book.figs!==false;$('layout').checked=book.layout!==false;$('autoup').checked=book.autoUp!==false;$('dewarp').checked=book.dewarp!==false;$('useeng').checked=book.eng;$('budget').value=book.cap||0;$('tier').value=book.tier;
+function syncSetup(){$('play').checked=!!book.play;$('parok').textContent=book.parOK?t('par_ok',{n:book.parOK}):'';$('par').value=String(Math.max(1,Math.min(8,+book.par||2)));$('thr').value=book.thr;$('thrv').textContent=book.thr+'%';$('usetext').checked=book.useText;$('clean').checked=book.clean!==false;$('figs').checked=book.figs!==false;$('layout').checked=book.layout!==false;$('autoup').checked=book.autoUp!==false;$('dewarp').checked=book.dewarp!==false;$('useeng').checked=book.eng;$('budget').value=book.cap||0;$('tier').value=book.tier;
   niqCfg();const r=document.querySelector(`input[name=niq][value=${book.niq}]`);if(r)r.checked=true;$('dropniq').checked=!!book.dropNiq;syncNiqUI();
   const done=pages.filter(p=>p.status==='done').length;$('start').textContent=done?t('resume_run'):t('start');
   $('pgsum').textContent=`${fmt(book.pageCount)} · ${fmt(pages.filter(p=>p.skip).length)} ✕`}
@@ -450,6 +450,31 @@ function ocrLines(data,k){const out=[];let bi=0;
 /* ================= STRUCTURE ================= */
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
 const pct=(a,q)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(q*s.length))]};
+
+// Plays: the speaker's name stands at the margin, the speech is set in under it, and stage directions further in.
+// Measured per page from the speakers it finds (a short line with a line set in under it).
+function playMark(lines,W,bh,rightM,leftM){const L=lines.filter(l=>!['hf','fn'].includes(l.k));if(L.length<3||L.filter(l=>HEB.test(l.t)).length<L.length/2)return false; // set for right-to-left pages
+  const RE=l=>{const ws=l.words.filter(w=>/\p{L}/u.test(w.t));return ws.length?Math.max(...ws.map(w=>w.b[2])):l.b[2]};
+  const nW=l=>l.words.filter(w=>/\p{L}/u.test(w.t)).length;
+  for(const l of L){const ws=l.words.filter(w=>/\p{L}/u.test(w.t));l._R=RE(l);l._L=ws.length?Math.min(...ws.map(w=>w.b[0])):l.b[0];l._T=ws.length?median(ws.map(w=>w.b[1])):l.b[1];l._B=ws.length?median(ws.map(w=>w.b[3])):l.b[3]} /* specks don't move a line's edges */
+  // centered lines (act and scene titles) stay headings; anything else the size rule called a heading is speech set large
+  for(const l of L){if(l.k==='h1'||l.k==='h2'){const ri=rightM-l._R,li=l._L-leftM;if(!(Math.abs(ri-li)<bh*2.5&&ri>bh*1.5))l.k=null}}
+  const B=L.filter(l=>!l.k||l.k==='p');
+  for(const l of B){const ri=rightM-l._R,li=l._L-leftM;if(ri>bh*2&&Math.abs(ri-li)<bh*2.5&&l.h>=bh*.95&&nW(l)<=6&&l.t.replace(/[^\p{L}]/gu,'').length>=3){l.k='h2';l.pk=null}} // centered: a scene title
+  const BB=B.filter(l=>l.k!=='h2');if(BB.length<3)return false;
+  const Rs=pct(BB.filter(l=>nW(l)>=1).map(l=>l._R),.9); // the speakers' names stand furthest out
+  const fullW=pct(BB.map(l=>l._R-l._L),.95),wide=l=>l._R-l._L>fullW*.85;
+  const cand=[];for(let i=0;i<BB.length-1;i++){const a=BB[i],n=BB[i+1];const d=(a._R-n._R)/bh;if(Math.abs(a._R-Rs)<bh*.5&&nW(a)>=1&&nW(a)<=6&&a._L>leftM+(W-leftM)*.25&&d>=.55&&d<=3&&n._T-a._B<bh*2){const pv=BB[i-1];if(pv&&a._T-pv._B<bh*.6&&wide(pv))continue; /* the short last line of a full-width paragraph */cand.push({l:a,d})}}
+  if(!cand.length)return false;const S=Math.max(.6,median(cand.map(c=>c.d)));
+  let state=BB[0]&&((Rs-BB[0]._R)/bh)>=S*.5&&((Rs-BB[0]._R)/bh)<S*1.55?'speech':'none',prev=null;const cs=new Set(cand.map(c=>c.l));
+  for(const l of BB){const d=(Rs-l._R)/bh;
+    if(cs.has(l)){l.pk='spk';state='speech'}
+    else if(d>=S*1.3)l.pk='dir';
+    else if(prev&&prev.pk==='dir'&&l._T-prev._B<bh*.6&&!cs.has(prev))l.pk='dir'; /* a direction running on, or its paragraph indent */
+    else if(d<S*.5)l.pk='dir'; // a full-width direction (the scene's opening text)
+    else l.pk=state==='speech'||(prev&&prev.pk==='say')?'say':'dir';
+    if(l.pk==='say')state='speech';l.lk=null;prev=l}
+  return true}
 function structure(lines,W,H,opt){opt=opt||{};
   lines=lines.filter(l=>l.t&&l.t.trim());if(!lines.length)return{blocks:[],cont:false};
   // column ordering (two-column pages)
@@ -523,7 +548,14 @@ function structure(lines,W,H,opt){opt=opt||{};
   // build blocks
   const blocks=[];let cur=null;let prev=null;let cont=false;let firstBody=true;
   const near=(a,b)=>Math.abs(a-b)<bh*.8;
+  const isPlay=opt.play&&playMark(lines,W,bh,rightM,leftM);
   for(const l of lines){const toks=l.words.map(w=>Object.assign({},w));
+    if(isPlay&&l.pk&&!['hf','fn','h1','h2'].includes(l.k)){
+      if(l.pk==='spk'){cur={k:'spk',toks,y:l.b[1],auto:true};blocks.push(cur)}
+      else if(l.pk==='say'){if(cur&&cur.k==='say'&&prev&&prev.pk==='say'&&l.b[1]-prev.b[3]<bh*.9){const full=prev._L<leftM+bh*2.2;if(full)joinToks(cur.toks,toks);else{if(!cur.lb)cur.lb=[0];cur.lb.push(cur.toks.length);cur.toks.push(...toks)}}
+        else{cur={k:'say',toks,y:l.b[1],auto:true};blocks.push(cur)}}
+      else{if(cur&&cur.k==='dir'&&prev&&prev.pk==='dir'&&l.b[1]-prev.b[3]<bh*.7&&!(l._R<prev._R-bh*.8))joinToks(cur.toks,toks);else{cur={k:'dir',toks,y:l.b[1],auto:true};blocks.push(cur)}}
+      prev=l;firstBody=false;continue}
     if(l.k==='hf'){blocks.push({k:'hf',toks,y:l.b[1]});cur=null;prev=l;continue}
     if(l.k==='h1'||l.k==='h2'){if(cur&&cur.k===l.k&&prev&&prev.k===l.k){cur.toks.push(...toks)}else{cur={k:l.k,toks,y:l.b[1]};blocks.push(cur)}prev=l;firstBody=false;continue}
     if(l.k==='fn'){const mk=/^(\d{1,3}|\*{1,3})[.)]?(\s|$)/.test(l.t);if(cur&&cur.k==='fn'&&!mk)joinToks(cur.toks,toks);else{cur={k:'fn',toks,y:l.b[1]};blocks.push(cur)}prev=l;continue}
@@ -572,7 +604,7 @@ function rebuildFreq(){freq=new Map();for(const p of pages)for(const b of p.bloc
 function lineMode(p,lines){ // keep-niqqud mode: whole lines become queue items
   for(const b of p.blocks)if(b.k!=='hf'){const nt=[];for(const w of b.toks)nt.push(w);b.toks=nt}
   // regroup tokens per line: we rebuild blocks from lines with ln tokens
-  const st=structure(lines.map(l=>Object.assign({},l,{words:[{t:l.t,c:0,b:l.b,ln:true,f:'q'}]})),p.w,p.h,{figs:p.figs});p.blocks=st.blocks;p.cont=st.cont;placeFigs(p)} // pictures go back in: rebuilding the blocks used to drop them
+  const st=structure(lines.map(l=>Object.assign({},l,{words:[{t:l.t,c:0,b:l.b,ln:true,f:'q'}]})),p.w,p.h,{figs:p.figs,play:!!book.play});p.blocks=st.blocks;p.cont=st.cont;placeFigs(p)} // pictures go back in: rebuilding the blocks used to drop them
 
 /* ================= RUN ================= */
 const runStats={t0:0,n0:0};
@@ -646,7 +678,7 @@ async function processPage(p,s,force){
   p.figs=[];if(book.figs!==false){try{p.figs=await findFigures(p.src==='ocr'?ocrCv:c,lines,k);if(p.figs.length){const inF=l=>{const cx=(l.b[0]+l.b[2])/2,cy=(l.b[1]+l.b[3])/2;return p.figs.some(F=>cx>F.b[0]&&cx<F.b[2]&&cy>F.b[1]&&cy<F.b[3])};
       lines=lines.filter(l=>!(inF(l)&&(!realText(l)||l.words.reduce((a,w)=>a+w.c,0)/l.words.length<75)))}}catch(e){log('pictures: '+(e.message||e))}}
   const wc=lines.flatMap(l=>l.words.map(w=>w.c));const pq=wc.length?wc.reduce((a,b)=>a+b,0)/wc.length:0;
-  p.lines=lines;book.qRule=book.qRule||2;const st=structure(lines,p.w,p.h,{layout:book.layout!==false&&pq>=70,figs:p.figs});p.blocks=st.blocks;p.cont=st.cont;placeFigs(p);
+  p.lines=lines;book.qRule=book.qRule||2;const st=structure(lines,p.w,p.h,{layout:book.layout!==false&&pq>=70,figs:p.figs,play:!!book.play});p.blocks=st.blocks;p.cont=st.cont;placeFigs(p);
   if(readAll()&&p.src==='ocr')lineMode(p,lines);
   for(const b of p.blocks)for(const w of b.toks)if(w.c>=88&&!w.f)freq.set(w.t,(freq.get(w.t)||0)+1);
   flagPage(p);p.status='done';delete p.asImg;await savePage(p);
@@ -707,18 +739,19 @@ async function renderReview(){if(!book)return;await hfRepeat();await autoJoin();
   renderQueue();renderBudget();renderApprove();renderSheet()}
 function hot(w){document.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(w._el)w._el.classList.add('hot');if(w._bx)w._bx.classList.add('hot')}
 const LAYK=['li','bq','vs','sb','ct'];
+const ML=b=>b.k==='vs'||(b.k==='say'&&b.lb&&b.lb.length>1); // blocks kept line by line: poems, and songs inside a speech
 function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');row.className='blk '+b.k+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
-  const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
-  sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs')renderReview();else row.className='blk '+b.k};
+  const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
+  sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else row.className='blk '+b.k};
   if(b.k==='sb'){const d=document.createElement('div');d.className='tx';d.style.cssText='text-align:center;color:var(--mute);letter-spacing:.5em';d.textContent='* * *';
     if(sbAfterHF(p,b)){d.style.opacity='.45';const n=document.createElement('span');n.className='sm';n.style.letterSpacing='0';n.textContent='  '+t('sb_hf');d.append(n)}
     row.append(sel,d);return row}
   const tx=document.createElement('div');tx.className='tx';tx.contentEditable='true';tx.spellcheck=false;const txt=b.toks.map(w=>w.t).join(' ');tx.dir=HEB.test(txt)?'rtl':'auto';
-  const brk=new Set(b.k==='vs'&&b.lb?b.lb.slice(1):[]);
+  const brk=new Set(ML(b)?b.lb.slice(1):[]);
   b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?'\n':' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'');s.textContent=w.t;w._el=s;
     if(w.f==='q'||w.f==='cl'||w.f==='fx'||w.f==='au'){s.title=(w.f==='cl'?t('cl_tip')+' · ':'')+(w.o?w.o+' → ':'')+t('conf')+' '+w.c+'%';s.onclick=e=>{if(w.f==='q'||w.f==='cl'){e.preventDefault();openPop(p,w,s)}else hot(w)}}tx.append(s)});
   tx.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
-  const sync=()=>{if(tx.dataset.dead)return;if(b.k==='vs'){const ls=tx.innerText.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const cur2=b.toks.map(w=>w.t).join(' ');
+  const sync=()=>{if(tx.dataset.dead)return;if(ML(b)){const ls=tx.innerText.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const cur2=b.toks.map(w=>w.t).join(' ');
       const flat=ls.join(' ');const lb=[];let n=0;for(const x of ls){lb.push(n);n+=x.split(' ').length}
       if(flat===cur2&&JSON.stringify(lb)===JSON.stringify(b.lb))return;
       const old=b.toks;b.toks=flat.split(' ').map((x,i)=>old[i]&&old[i].t===x?old[i]:{t:x,c:100,f:'ed'});b.lb=lb;savePage(p);renderQueue();return}
@@ -727,16 +760,16 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
     else b.toks=words.map(x=>{const old=b.toks.find(w=>w.t===x);return old?old:{t:x,c:100,f:'ed'}});
     savePage(p);renderQueue()};
   tx.addEventListener('blur',sync);
-  if(b.k!=='vs'){tx.title=t('split_tip');tx.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const withSB=e.altKey||e.ctrlKey||e.metaKey;e.preventDefault(); // split the paragraph at the cursor
+  if(!ML(b)){tx.title=t('split_tip');tx.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const withSB=e.altKey||e.ctrlKey||e.metaKey;e.preventDefault(); // split the paragraph at the cursor
     const sl=getSelection();if(!sl.rangeCount)return;const r=document.createRange();r.selectNodeContents(tx);r.setEnd(sl.getRangeAt(0).startContainer,sl.getRangeAt(0).startOffset);
     const before=r.toString().replace(/\s+/g,' ').replace(/^ /,'');sync();const n=before?before.trim().split(' ').length:0;if(n<=0||n>=b.toks.length)return;
-    tx.dataset.dead='1';const nb={k:['h1','h2','fn','bq','li','ct'].includes(b.k)?b.k:'p',toks:b.toks.slice(n),y:b.y,user:true,split:true};b.toks=b.toks.slice(0,n);
+    tx.dataset.dead='1';const nb={k:['h1','h2','fn','bq','li','ct','say','dir','spk'].includes(b.k)?b.k:'p',toks:b.toks.slice(n),y:b.y,user:true,split:true};b.toks=b.toks.slice(0,n);
     p.blocks.splice(p.blocks.indexOf(b)+1,0,...(withSB?[{k:'sb',toks:[],y:b.y,user:true},nb]:[nb]));savePage(p);renderReview().then(()=>{const el=document.querySelector(`#textbox .blk[data-bi="${p.blocks.indexOf(nb)}"] .tx`);if(el){el.focus();const rg=document.createRange();rg.setStart(el,0);rg.collapse(true);const s2=getSelection();s2.removeAllRanges();s2.addRange(rg)}})})}
   row.append(sel,tx);return row}
 function joinPrev(p,b,quiet){const i=p.blocks.indexOf(b);let j=i-1;while(j>=0&&['hf','x','fig','sb'].includes(p.blocks[j].k))j--;
   if(j>=0&&p.blocks[j].k==='h1'){if(!quiet){toast(t('join_none'));renderReview()}return}
-  while(j>=0&&!['p','bq','li','ct','vs','fn','h2'].includes(p.blocks[j].k))j--;
-  if(j>=0){const prev=p.blocks[j];if(prev.k==='vs'&&prev.lb)prev.lb.push(prev.toks.length);joinToks(prev.toks,b.toks);p.blocks.splice(i,1)}
+  while(j>=0&&!['p','bq','li','ct','vs','fn','h2','say','dir'].includes(p.blocks[j].k))j--;
+  if(j>=0){const prev=p.blocks[j];if(ML(prev))prev.lb.push(prev.toks.length);joinToks(prev.toks,b.toks);p.blocks.splice(i,1)}
   else{b.k='p';b.forceJoin=true;b.auto=false} // first text on the page: joined to the previous page's last paragraph when the book is built
   savePage(p);if(!quiet)renderReview()}
 function figEl(p,b){const row=document.createElement('div');row.className='blk fig'+(b.k==='x'?' hf':'');
@@ -1086,13 +1119,16 @@ async function claudePage(p,sig,par){if(!sampleFn||!imgOK||p.status!=='done'||(q
   const sheetP=styleSheet(p.blocks.map(b=>b.toks.map(w=>w.t).join(' ')).join(' '),60);
   const prompt=`Transcribe this scanned book page${parts>1?' (given as '+parts+' images, top to bottom, slightly overlapping: do not repeat the overlap)':''}. The book is in Hebrew${book.eng?', possibly with some English':''}.
 Write the text exactly as printed, in logical reading order${niqOut()==='full'?', keeping all niqqud exactly as printed':niqOut()==='partial'?', copying niqqud only on the words where it is printed and adding none elsewhere':niqOut()==='drop'?', without niqqud':''}. For two-column pages read the right column first.
-${sheetP}Leave out running headers, running footers and page numbers. Join lines into paragraphs (no line breaks inside a paragraph).
-Reply with only JSON: {"cont":true|false,"blocks":[{"k":"h1"|"h2"|"p"|"fn","t":"..."}],"unsure":["..."]}
+${sheetP}Leave out running headers, running footers and page numbers. Join lines into paragraphs (no line breaks inside a paragraph)${book.play?', except inside a song or poem in a speech: there put \n between its lines':''}.
+Reply with only JSON: {"cont":true|false,"blocks":[{"k":${book.play?'"h1"|"h2"|"spk"|"say"|"dir"|"fn"':'"h1"|"h2"|"p"|"fn"'},"t":"..."}],"unsure":["..."]}
 In "unsure" list only words whose printed letters or marks you could not make out, spelled exactly as in your text; [] if none (the usual case). Hebrew words often allow several pronunciations or meanings: that is NOT uncertainty, because you are copying printed letters, not interpreting them. Doubt only what you cannot see: a letter or mark that is blurred, broken, cut off or covered. Normally well over 98% of words are certain.
-k: h1 chapter title, h2 heading, p paragraph, fn footnote (start it with its marker, e.g. "1. ..."). cont = true if the first paragraph clearly continues a sentence from the previous page.`;
+k: h1 chapter title, h2 heading, ${book.play?'spk the speaker\'s name line (with any note in brackets after it, e.g. "אלבוס (מבולבל)"), say what that speaker says (each speech its own block; a speech that goes on after a stage direction is a new say block), dir a stage direction (each paragraph its own block),':'p paragraph,'} fn footnote (start it with its marker, e.g. "1. ..."). cont = true if the first paragraph clearly continues a sentence from the previous page.`;
   let ok=false;try{curCtl=myCtl;const r=await askJSON(prompt,{images:blobs,modelTier:book.tier||'default',signal:myCtl.signal});
     book.used=(book.used||0)+est;book.batches=(book.batches||0)+1;clearPause();
-    if(r&&Array.isArray(r.blocks)){p.blocks=r.blocks.filter(b=>b&&typeof b.t==='string'&&b.t.trim()).map(b=>({k:['h1','h2','p','fn'].includes(b.k)?b.k:'p',toks:b.t.replace(BIDI_MARKS,'').replace(/\s+/g,' ').trim().split(' ').map(x=>({t:x,c:100,f:'fx'}))}));p.cont=!!r.cont;p.src='claude';placeFigs(p);{const doubt=new Set((Array.isArray(r.unsure)?r.unsure:[]).map(x=>String(x).trim()));if(doubt.size)for(const b of p.blocks)for(const w of b.toks)if(doubt.has(w.t)||doubt.has(w.t.replace(/[^\p{L}\p{M}]+$/u,''))){w.f='cl';w.sg=true}}await savePage(p);ok=true;if(!par)toast(t('pg_claude_done'))}
+    if(r&&Array.isArray(r.blocks)){p.blocks=r.blocks.filter(b=>b&&typeof b.t==='string'&&b.t.trim()).map(b=>{const k=['h1','h2','p','fn'].concat(book.play?['spk','say','dir']:[]).includes(b.k)?b.k:'p';
+      const ls=String(b.t).replace(BIDI_MARKS,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const toks=[],lb=[];
+      for(const x of ls){lb.push(toks.length);toks.push(...x.split(' ').map(w=>({t:w,c:100,f:'fx'})))}
+      const o={k,toks};if(k==='say'&&lb.length>1)o.lb=lb;return o});p.cont=!!r.cont;p.src='claude';placeFigs(p);{const doubt=new Set((Array.isArray(r.unsure)?r.unsure:[]).map(x=>String(x).trim()));if(doubt.size)for(const b of p.blocks)for(const w of b.toks)if(doubt.has(w.t)||doubt.has(w.t.replace(/[^\p{L}\p{M}]+$/u,''))){w.f='cl';w.sg=true}}await savePage(p);ok=true;if(!par)toast(t('pg_claude_done'))}
     await saveBook()}catch(e){if(!(par&&e&&e.code==='cancelled'))claudeErr(e)}finally{done();if(!par||pages[cur]===p)renderReview()}return ok}
 // the whole book, page after page (several at once, as set in "Requests at once"); pages Claude already read are left alone
 $('claudeall').onclick=async()=>{if(!book||!sampleFn||!imgOK||qBusy)return;const todo=pages.filter(p=>p.status==='done'&&!p.skip&&!p.asImg&&p.src!=='claude');
@@ -1231,6 +1267,7 @@ function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let las
       if(k==='p'&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>['p','bq','li','ct'].includes(x.k));if(pv){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
             if(k==='p'&&first&&!b.noJoin&&!b.user&&lastP&&!TERM.test(lastP.toks[lastP.toks.length-1].t)){joinToks(lastP.toks,b.toks);pageParas.push(lastP);first=false;return}
       if(k==='p'&&!off.li&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='li'){const a=listMark(pv),c2=listMark(b);if(a&&c2&&a.kind===c2.kind&&(a.kind==='b'||c2.v===a.v+1))k='li'}}
+      if(k==='say'&&first&&!b.user&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='say'&&!TERM.test(pv.toks[pv.toks.length-1].t)&&!(pv.lb&&pv.lb.length>1)){joinToks(pv.toks,b.toks);first=false;return}} // a speech cut by the page turn
       if(k==='bq'&&first&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='bq'&&!TERM.test(pv.toks[pv.toks.length-1].t)){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
       if(k==='sb'&&afterHF&&!b.user){afterHF=false;return} // the gap left by a removed running header is not a scene break
       if(k==='sb'){afterHF=false;ch.items.push({k:'sb',toks:[]});lastP=null;first=false;return}
@@ -1277,10 +1314,17 @@ $('ecoverclear').onclick=()=>{book.customCover=false;saveBook();dbDel('imgs',boo
 $('build').onclick=buildEpub;
 
 const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// plays: notes in brackets set smaller; characters' names in stage directions in bold
+let playNames=[];
+function buildPlayNames(chs){const m=new Map();for(const c of chs)for(const it of c.items)if(it.k==='spk'){const n=it.toks.map(w=>w.t).join(' ').replace(/\(.*$/,'').replace(/[:.,\s]+$/,'').trim();if(n&&n.length<=30)for(const part of n.split(/\s+(?:ו|וְ)|\s*,\s*/))m.set(part.trim(),1)}
+  playNames=[...m.keys()].filter(n=>n.length>=2&&!/^(כולם|כולן|כל)$/.test(n)).sort((a,b)=>b.length-a.length)}
+function playHtml(h,names){return h.split(/(<[^>]+>)/).map(seg=>{if(seg.startsWith('<'))return seg;let x=seg.replace(/\(([^()]{1,300})\)/g,'<span class="paren">($1)</span>');
+    if(names&&playNames.length){const esc=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('(^|[\\s"״“(—–-])([והלשבמכ]{0,2})('+playNames.map(n=>X(n)).map(esc).join('|')+')(?=$|[\\s.,;:!?"״”)\'׳—–-])','g');
+      x=x.split(/(<[^>]+>)/).map(q=>q.startsWith('<')?q:q.replace(re,'$1$2<b class="ch">$3</b>')).join('')}return x}).join('')}
 function inline(toks){return toks.map(w=>{if(w.ref)return X(w.t)+`<a class="nr" epub:type="noteref" id="r${w.ref}" href="#n${w.ref}">${X(w.mk)}</a>`+X(w.after||'');return X(w.t)}).join(' ').replace(/ ([.,;:!?])/g,'$1')}
 function dirAttr(toks){const s=toks.map(w=>w.t).join(' ');return !HEB.test(s)&&LAT.test(s)?' dir="ltr"':''}
 async function buildEpub(){const btn=$('build');btn.disabled=true;$('buildmsg').textContent=t('building');
-  try{const A=assemble();let chs=A.chapters.filter(c=>c.items.length);
+  try{const A=assemble();let chs=A.chapters.filter(c=>c.items.length);buildPlayNames(chs);
     // split very long head-less books
     if(chs.length===1&&!chs[0].title&&chs[0].items.length>400){const big=chs[0];chs=[];for(let i=0;i<big.items.length;i+=250)chs.push({title:null,key:'s'+i,items:big.items.slice(i,i+250)})}
     const lang=book.lang||'he';const rtl=lang!=='en';const title=book.title||book.name;const uid='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():Date.now());
@@ -1294,7 +1338,7 @@ h1{text-align:center;font-size:1.6em;margin:2.5em 0 1.2em;line-height:1.25;page-
 p{margin:0;text-indent:1.3em}h1+p,h2+p,.fnp+p,figure+p{text-indent:0}
 a.nr{vertical-align:super;font-size:.7em;text-decoration:none;line-height:0}
 aside{font-size:.85em;margin:.6em 0;padding-${rtl?'right':'left'}:.8em;border-${rtl?'right':'left'}:2px solid #999}aside p,p.fnp{text-indent:0}p.fnp{font-size:.85em;color:#555;margin:.5em 0}
-figure{margin:0;text-align:center;page-break-inside:avoid}\nul.lst{list-style:none;margin:.6em 0;padding:0 ${rtl?'1.2em 0 0':'0 0 1.2em'}}ul.lst li{margin:.25em 0}blockquote{margin:.8em 1.8em}blockquote p{text-indent:0;margin:0 0 .4em}p.verse{text-indent:0;text-align:${rtl?'right':'left'};margin:.7em 1.4em;page-break-inside:avoid}p.sb{text-align:center;text-indent:0;margin:1.2em 0;letter-spacing:.3em}p.ct{text-align:center;text-indent:0;margin:.5em 0}h1+p,h2+p,p.sb+p,blockquote+p,ul.lst+p,p.verse+p{text-indent:0}figure img{max-width:100%;max-height:95vh}
+figure{margin:0;text-align:center;page-break-inside:avoid}\nul.lst{list-style:none;margin:.6em 0;padding:0 ${rtl?'1.2em 0 0':'0 0 1.2em'}}ul.lst li{margin:.25em 0}blockquote{margin:.8em 1.8em}p.spk{text-indent:0;margin:1.1em 0 .1em;font-weight:600;font-size:.9em;page-break-after:avoid;break-after:avoid}p.say{text-indent:0;margin:0 0 .35em;${rtl?'margin-right':'margin-left'}:1.6em;font-weight:bold}p.sd{text-indent:0;margin:.6em 0;${rtl?'margin-right':'margin-left'}:3.2em;font-size:.88em}span.paren{font-weight:normal;font-size:.85em}p.sd b.ch{font-weight:bold}blockquote p{text-indent:0;margin:0 0 .4em}p.verse{text-indent:0;text-align:${rtl?'right':'left'};margin:.7em 1.4em;page-break-inside:avoid}p.sb{text-align:center;text-indent:0;margin:1.2em 0;letter-spacing:.3em}p.ct{text-align:center;text-indent:0;margin:.5em 0}h1+p,h2+p,p.sb+p,blockquote+p,ul.lst+p,p.verse+p{text-indent:0}figure img{max-width:100%;max-height:95vh}
 .cover{text-align:center;margin:0;padding:0}.cover img{max-width:100%;max-height:100vh}`;
     z.file('OEBPS/style.css',css);man.push('<item id="css" href="style.css" media-type="text/css"/>');
     const head=(ti)=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}"${rtl?' dir="rtl"':''}>\n<head><meta charset="utf-8"/><title>${X(ti)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n`;
@@ -1312,6 +1356,9 @@ figure{margin:0;text-align:center;page-break-inside:avoid}\nul.lst{list-style:no
         if(it.k==='li'){if(!inL){html+='<ul class="lst">\n';inL=true}html+=`<li${dirAttr(it.toks)}>${inline(it.toks)}${notesHtml(it)}</li>\n`;continue}
         if(it.k==='bq'){if(!inQ){html+='<blockquote>\n';inQ=true}html+=`<p${dirAttr(it.toks)}>${inline(it.toks)}</p>\n`+notesHtml(it);continue}
         if(it.k==='vs'){const lb=(it.lb&&it.lb.length?it.lb:[0]).concat([it.toks.length]);const segs=[];for(let q=0;q+1<lb.length;q++){const sg=it.toks.slice(lb[q],lb[q+1]);if(sg.length)segs.push(inline(sg))}html+=`<p class="verse"${dirAttr(it.toks)}>${segs.join('<br/>')}</p>\n`+notesHtml(it);continue}
+        if(it.k==='spk'){html+=`<p class="spk"${dirAttr(it.toks)}>${playHtml(inline(it.toks),false)}</p>\n`;continue}
+        if(it.k==='say'){const lb=(it.lb&&it.lb.length?it.lb:[0]).concat([it.toks.length]);const segs=[];for(let q=0;q+1<lb.length;q++){const sg=it.toks.slice(lb[q],lb[q+1]);if(sg.length)segs.push(inline(sg))}html+=`<p class="say"${dirAttr(it.toks)}>${playHtml(segs.join('<br/>'),false)}</p>\n`+notesHtml(it);continue}
+        if(it.k==='dir'){html+=`<p class="sd"${dirAttr(it.toks)}>${playHtml(inline(it.toks),true)}</p>\n`+notesHtml(it);continue}
         if(it.k==='sb'){html+='<p class="sb">* * *</p>\n';continue}
         if(it.k==='ct'){html+=`<p class="ct"${dirAttr(it.toks)}>${inline(it.toks)}</p>\n`+notesHtml(it);continue}
         if(it.k==='fig'){const nm=`img/p${it.page+1}_${Math.round(it.b[1])}.jpg`;if(!imgDone.has(nm)){const bm=await pageCanvas(pages[it.page]);if(bm){if(!it.grown&&!it.manual){try{it.b=await growFig(pages[it.page],bm,it.b)}catch(e){}} /* pictures found before the edges were grown */const w=it.b[2]-it.b[0],h=it.b[3]-it.b[1];const cc=document.createElement('canvas');cc.width=Math.round(w);cc.height=Math.round(h);
