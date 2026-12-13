@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.1'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.2'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -497,9 +497,13 @@ function structure(lines,W,H,opt){opt=opt||{};
   // classify lines
   const byY=[...lines].sort((a,b)=>a.b[1]-b.b[1]);const gaps=[];for(let i=1;i<byY.length;i++){const g=byY[i].b[1]-byY[i-1].b[3];if(g>-bh&&g<bh*2)gaps.push(g)}const ng=gaps.length?median(gaps):bh*.4;
   const gapTo=l=>{const i=byY.indexOf(l);const top=l.b[3]<H*.5;const nb=top?byY[i+1]:byY[i-1];return nb?(top?nb.b[1]-l.b[3]:l.b[1]-nb.b[3]):Infinity};
+  const real=byY.filter(l=>/[\p{L}\d]/u.test(l.t)),edge=new Set([real[0],real[real.length-1]]); /* the first and last lines with text, past any specks */
+  const hasNum=l=>l.words.some(w=>/^[\p{P}]*\d{1,4}[\p{P}]*$/u.test(w.t));
   for(const l of lines){const w=l.b[2]-l.b[0];const cx=(l.b[0]+l.b[2])/2;
     l.k='p';
     if((l.b[3]<H*.075||l.b[1]>H*.93)&&w<W*.55&&l.words.length<=8&&(numish(l.t)||gapTo(l)>ng+bh*.6))l.k='hf';
+    else if(edge.has(l)&&(l.b[3]<H*.16||l.b[1]>H*.84)&&w<W*.6&&l.words.length<=10&&((numish(l.t)&&/\d/.test(l.t))||(hasNum(l)&&gapTo(l)>ng+bh*.3)))l.k='hf'; /* page number, or a header carrying one, in a wide margin */
+    else if(!/[\p{L}\d]/u.test(l.t)&&l.words.length<=2&&w<bh*2)l.k='hf'; /* a lone speck read as a dot */
     else if((l.g||l.h)>bg*1.6&&l.h>bh*1.12)l.k='h1';else if((l.g||l.h)>bg*1.28&&l.h>bh*1.1)l.k='h2';
     else if(w<W*.6&&Math.abs(cx-W/2)<W*.08&&/^(פרק|חלק|שער|מבוא|הקדמה|אחרית|Chapter|Part|Prologue|Epilogue|Introduction)(?=\s|$|[:.])/i.test(l.t))l.k='h1'}
   // footnotes: contiguous small lines at the bottom
@@ -1250,7 +1254,7 @@ async function autoJoin(){let n=0;for(const p of pages){if(p.status!=='done'||p.
 const firstBody=p=>p.blocks.find(b=>!['x','fig','fn','hf'].includes(b.k)&&!(b.k==='sb'&&sbAfterHF(p,b)));
 function hfDropSet(){const cnt=new Map();for(const p of pages)for(const b of p.blocks||[])if(b.k==='hf'){const n=normHF(b);cnt.set(n,(cnt.get(n)||0)+1)}const s=new Set();for(const[k,v]of cnt)if(v>=3)s.add(k);return s}
 const normHF=b=>{if(b.hfKey)return b.hfKey;const ws=b.toks.map(w=>w.t.replace(NIQ,'').replace(/[^\p{L}]/gu,'')).filter(x=>x.length>=2);return ws.length?ws.join(' '):b.toks.map(w=>w.t).join(' ').replace(/\d+/g,'#').replace(/\s+/g,' ').trim()};
-const numish=s=>/^[\s\p{P}\p{S}\d]+$/u.test(s)||/^[\s\d\-–—.·|•()\[\]#\/\\]+$/.test(s)||/^[\s\-–—]*[א-ת]{1,3}['׳"״]?[\s\-–—]*$/.test(s);
+const numish=s=>/^[\s\p{P}\p{S}\d]+$/u.test(s)||(/\d/.test(s)&&s.replace(/[\s\p{P}\p{S}]/gu,'').length<=4&&/^[\s\p{P}\p{S}\d]*\p{L}?[\s\p{P}\p{S}\d]*$/u.test(s))|| /* a page number with a misread digit, like 2ב *//^[\s\d\-–—.·|•()\[\]#\/\\]+$/.test(s)||/^[\s\-–—]*[א-ת]{1,3}['׳"״]?[\s\-–—]*$/.test(s);
 function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let lastP=null;let afterHF=false;let nNotes=0;let nPages=0;let pend=0;let unsure=0;
   const newCh=(title,key,pg)=>{ch={title,key,page:pg,items:[]};chapters.push(ch);lastP=null};
   for(const p of pages){if(p.skip)continue;if(p.status!=='done'){pend++;continue}nPages++;

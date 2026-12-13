@@ -2,6 +2,13 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.2 — 2026-12-13
+
+- Page numbers in wide page margins are now caught as headers/footers, including a number misread with a letter (like "2ב").
+- A header line at the top or bottom of the page that carries a page number is caught the same way.
+- A lone speck read as a dot no longer becomes a block of its own.
+- In play mode, these no longer turn into stage directions.
+
 ## 1.1.1 — 2026-12-13
 
 - The "Speech" block type is now called "Text" ("טקסט" in Hebrew), so it doesn't look so much like "Speaker" ("דובר").
