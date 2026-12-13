@@ -1,7 +1,8 @@
 # PDF → EPUB converter (Hebrew-first, with Claude)
 
 Turns a scanned or digital PDF book into an EPUB e-book. It's built for Hebrew: right-to-left text, niqqud, and Hebrew typesetting. English pages work too.
-<img width="1473" height="902" alt="image" src="https://github.com/user-attachments/assets/90721fe1-56bc-4270-a866-960653321700" />
+<img width="1467" height="902" alt="image" src="https://github.com/user-attachments/assets/a46be316-623f-4bf6-b288-0297e3236f05" />
+
 
 - **The text is read in your browser** by Tesseract, with page cleanup first: deskew, lighting fix, and dewarping of curved lines and margins. Digital PDFs use their own text layer.
 - **Claude helps only where it's needed.** It checks the words Tesseract was unsure of. Words that are still unclear come to you for approval, grouped so one fix applies everywhere. Claude can also read whole pages, or the whole book.
