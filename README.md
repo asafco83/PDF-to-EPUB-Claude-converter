@@ -11,7 +11,7 @@ Everything stays in your browser. Books are saved in the browser's own storage (
 
 ## Version
 
-The version shows at the top of the app, next to "PDF → EPUB" (for example `v1.0.0`). Each release is listed in [CHANGELOG.md](CHANGELOG.md) and tagged in git. To check you're on the latest, compare the number in the app with the newest entry there.
+The version shows at the top of the app, next to "PDF → EPUB" (for example `v1.0.0`). Each release is listed in [CHANGELOG.md](CHANGELOG.md), and its commit message starts with the version. To check you're on the latest, compare the number in the app with the newest entry there.
 
 ## Two ways to run it
 

@@ -1,6 +1,6 @@
 # Changelog
 
-The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here and a matching git tag (`v1.0.0`, …).
+The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
 ## 1.0.0 — 2026-12-13
 
