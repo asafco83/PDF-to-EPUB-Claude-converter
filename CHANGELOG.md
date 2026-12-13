@@ -2,6 +2,10 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.1 — 2026-12-13
+
+- The "Speech" block type is now called "Text" ("טקסט" in Hebrew), so it doesn't look so much like "Speaker" ("דובר").
+
 ## 1.1.0 — 2026-12-13
 
 Play mode, for scanned plays:
