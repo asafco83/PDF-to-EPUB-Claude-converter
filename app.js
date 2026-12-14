@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.2'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.3'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -727,7 +727,7 @@ $('asimg').onclick=()=>{const p=pages[cur];p.asImg=!p.asImg;savePage(p);renderRe
 $('rerun').onclick=async()=>{const p=pages[cur];if(!pdf)return;$('rerun').disabled=true;try{const s=await getScheduler();await processPage(p,s,true);toast(t('rerun_done'))}catch(e){toast(t('ocr_fail',{e:e.message||e}))}$('rerun').disabled=false;renderReview()};
 $('claudepg').onclick=()=>claudePage(pages[cur]);
 
-async function renderReview(){if(!book)return;await hfRepeat();await autoJoin();const p=pages[cur];if(p){$('unreppg').classList.toggle('hide',!p.rep);$('reptag').classList.toggle('hide',!p.rep);$('reptag').textContent=p.rep?t('rep_tag',{f:p.repName||''}):''}$('pgnum').value=cur+1;$('pgof').textContent=`/ ${fmt(pages.length)}`;
+async function renderReview(){document.body.classList.toggle('play',!!(book&&book.play));if(!book)return;await hfRepeat();await autoJoin();const p=pages[cur];if(p){$('unreppg').classList.toggle('hide',!p.rep);$('reptag').classList.toggle('hide',!p.rep);$('reptag').textContent=p.rep?t('rep_tag',{f:p.repName||''}):''}$('pgnum').value=cur+1;$('pgof').textContent=`/ ${fmt(pages.length)}`;
   const ch=$('pgchips');ch.textContent='';const addc=(txt,cl)=>{const s=document.createElement('span');s.className='chip '+(cl||'');s.textContent=txt;ch.append(s)};
   if(p.skip)addc(t('p_skip'));else if(p.status!=='done')addc(t('p_todo'));else{addc(p.src==='text'?t('p_text'):p.src==='claude'?t('p_claude'):t('p_scan'));if(p.asImg)addc(t('p_img'));if(p.skew)addc(t('skew_n',{n:p.skew}));if(p.warp)addc(t('warp_n'));if(p.niq)addc(t('niq_n',{n:p.niq}));{const nf=p.blocks.filter(b=>b.k==='fig').length;if(nf)addc(t('fig_n',{n:nf}))}const q=countQPage(p);if(q)addc(t('unsure_n',{n:q}),'red');const cq=countCLPage(p);if(cq)addc(t('cl_n',{n:cq}),'amb');const fx=p.blocks.reduce((a,b)=>a+b.toks.filter(w=>w.f==='fx').length,0);if(fx)addc(t('fixed_n',{n:fx}),'grn')}
   $('skippg').textContent=p.skip?t('unskip_pg'):t('skip_pg');$('asimg').textContent=p.asImg?t('as_text'):t('as_img');
@@ -774,7 +774,7 @@ function joinPrev(p,b,quiet){const i=p.blocks.indexOf(b);let j=i-1;while(j>=0&&[
   if(j>=0&&p.blocks[j].k==='h1'){if(!quiet){toast(t('join_none'));renderReview()}return}
   while(j>=0&&!['p','bq','li','ct','vs','fn','h2','say','dir'].includes(p.blocks[j].k))j--;
   if(j>=0){const prev=p.blocks[j];if(ML(prev))prev.lb.push(prev.toks.length);joinToks(prev.toks,b.toks);p.blocks.splice(i,1)}
-  else{b.k='p';b.forceJoin=true;b.auto=false} // first text on the page: joined to the previous page's last paragraph when the book is built
+  else{if(!['say','dir'].includes(b.k))b.k='p';b.forceJoin=true;b.auto=false} // first text on the page: joined to the previous page's last paragraph when the book is built
   savePage(p);if(!quiet)renderReview()}
 function figEl(p,b){const row=document.createElement('div');row.className='blk fig'+(b.k==='x'?' hf':'');
   const sel=document.createElement('select');for(const k of['fig','x']){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.k;
@@ -1235,7 +1235,7 @@ $('ver').textContent='v'+APP_VERSION;$('ver').title='PDF → EPUB '+APP_VERSION;
 const TERM={test:t=>/[.!?:;…–—-]$/.test(String(t).replace(/["”״'׳)\]»’]+$/,''))}; // a dash closes interrupted speech // a paragraph is closed by . ! ? : ; … even inside closing quotes; ," or a bare word leaves it open
 // the previous page's text ends mid-paragraph, so this page's first paragraph carries it on
 function prevLast(p){for(let i=p.idx-1;i>=0;i--){const q=pages[i];if(q.skip)continue;if(q.status!=='done'||q.asImg)return null;
-    for(let j=q.blocks.length-1;j>=0;j--){const b=q.blocks[j];if(['x','fn','hf'].includes(b.k)||(b.k==='sb'&&!b.user&&sbAfterHF(q,b)))continue;return b.k==='p'&&b.toks.length?b:null}return null}return null}
+    for(let j=q.blocks.length-1;j>=0;j--){const b=q.blocks[j];if(['x','fn','hf','fig'].includes(b.k)||(b.k==='sb'&&!b.user&&sbAfterHF(q,b)))continue;return ['p','say','dir'].includes(b.k)&&b.toks.length&&!ML(b)?b:null}return null}return null} /* a song's last line is no open sentence */
 function prevOpen(p){const b=prevLast(p);return !!b&&!TERM.test(b.toks[b.toks.length-1].t)}
 // Claude, reading the whole page, also says when its first line carries on from the page before (no indent, sentence goes on)
 const contFromPrev=p=>prevOpen(p); // only the end of the previous page decides: indentation proved too eager
@@ -1249,7 +1249,8 @@ async function autoJoin(){let n=0;for(const p of pages){if(p.status!=='done'||p.
     for(let i=1;i<p.blocks.length;i++){const b=p.blocks[i];if(!inOpen(p,b))continue;let j=i-1;while(j>=0&&['x','fn'].includes(p.blocks[j].k))j--;const a=p.blocks[j];
       joinToks(a.toks,b.toks);p.blocks.splice(i,1);i--;ch=true;n++}
     const f=firstBody(p);if(f&&f.forceJoin&&f.auto&&!f.user&&!contFromPrev(p)){delete f.forceJoin;delete f.auto;ch=true;n++} /* undo links the looser rule made */
-    if(f&&f.k==='p'&&!f.forceJoin&&!f.user&&!f.noJoin&&contFromPrev(p)){f.forceJoin=true;f.auto=true;ch=true;n++}
+    const pk=(prevLast(p)||{}).k,fit=f&&(f.k===pk||(f.k==='p'&&pk!=='say')||(pk==='p'&&f.k!=='say')); /* speech goes on as speech, a direction as a direction */
+    if(f&&['p','say','dir'].includes(f.k)&&fit&&!f.forceJoin&&!f.user&&!f.noJoin&&contFromPrev(p)){f.forceJoin=true;f.auto=true;ch=true;n++}
     if(ch)await savePage(p)}return n}
 const firstBody=p=>p.blocks.find(b=>!['x','fig','fn','hf'].includes(b.k)&&!(b.k==='sb'&&sbAfterHF(p,b)));
 function hfDropSet(){const cnt=new Map();for(const p of pages)for(const b of p.blocks||[])if(b.k==='hf'){const n=normHF(b);cnt.set(n,(cnt.get(n)||0)+1)}const s=new Set();for(const[k,v]of cnt)if(v>=3)s.add(k);return s}
@@ -1268,14 +1269,14 @@ function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let las
       if(k!=='sb')afterHF=false;
       if(k==='h1'){const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};if(ed.merge&&ch){ch.items.push({k:'h2',toks:b.toks});lastP=null}else{newCh(ed.title||text,key,p.idx);ch.items.push({k:'h1',toks:ed.title?ed.title.split(' ').map(x=>({t:x})):b.toks})}first=false;return}
       if(!ch)newCh(null,'front',p.idx);
-      if(k==='p'&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>['p','bq','li','ct'].includes(x.k));if(pv){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
+      if((k==='say'||k==='dir')&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf); /* a running header kept as text is not what the speech carries on */if(pv&&['say','dir','p'].includes(pv.k)){if(pv.lb&&pv.lb.length>1)pv.lb.push(pv.toks.length);joinToks(pv.toks,b.toks);first=false;return}}
+      if(k==='p'&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf&&['p','bq','li','ct','say','dir'].includes(x.k));if(pv){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
             if(k==='p'&&first&&!b.noJoin&&!b.user&&lastP&&!TERM.test(lastP.toks[lastP.toks.length-1].t)){joinToks(lastP.toks,b.toks);pageParas.push(lastP);first=false;return}
       if(k==='p'&&!off.li&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='li'){const a=listMark(pv),c2=listMark(b);if(a&&c2&&a.kind===c2.kind&&(a.kind==='b'||c2.v===a.v+1))k='li'}}
-      if(k==='say'&&first&&!b.user&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='say'&&!TERM.test(pv.toks[pv.toks.length-1].t)&&!(pv.lb&&pv.lb.length>1)){joinToks(pv.toks,b.toks);first=false;return}} // a speech cut by the page turn
       if(k==='bq'&&first&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='bq'&&!TERM.test(pv.toks[pv.toks.length-1].t)){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
       if(k==='sb'&&afterHF&&!b.user){afterHF=false;return} // the gap left by a removed running header is not a scene break
       if(k==='sb'){afterHF=false;ch.items.push({k:'sb',toks:[]});lastP=null;first=false;return}
-      const it={k,toks:b.toks,lb:b.lb,notes:[]};ch.items.push(it);if(k==='p'){lastP=it;pageParas.push(it)}else{lastP=null;if(['li','bq','vs','ct'].includes(k))pageParas.push(it)}first=false});
+      const it={k,toks:b.toks,lb:b.lb,notes:[],hf:b.k==='hf'};ch.items.push(it);if(k==='p'){lastP=it;pageParas.push(it)}else{lastP=null;if(['li','bq','vs','ct'].includes(k))pageParas.push(it)}first=false});
     // link footnotes
     for(const f of fns){if(!ch)newCh(null,'front',p.idx);const m=(f.toks[0]&&f.toks[0].t.match(/^(\d{1,3}|\*{1,3})[.)]?$/))||(f.toks[0]&&f.toks[0].t.match(/^(\d{1,3}|\*{1,3})[.)]/));
       const id=++nNotes;let linked=false;
@@ -1338,7 +1339,7 @@ async function buildEpub(){const btn=$('build');btn.disabled=true;$('buildmsg').
     if(emb){for(const[f,n]of[['frl-400.woff','FrankRuhlLibre-Regular.woff'],['frl-700.woff','FrankRuhlLibre-Bold.woff']]){const r=await fetch('fonts/'+f);if(r.ok){z.file('OEBPS/fonts/'+n,await r.arrayBuffer());man.push(`<item id="${n.replace(/\W/g,'')}" href="fonts/${n}" media-type="font/woff"/>`)}}}
     const css=`${emb?`@font-face{font-family:"Frank Ruhl Libre";src:url(fonts/FrankRuhlLibre-Regular.woff)}@font-face{font-family:"Frank Ruhl Libre";font-weight:bold;src:url(fonts/FrankRuhlLibre-Bold.woff)}`:''}
 body{${emb?'font-family:"Frank Ruhl Libre",serif;':''}line-height:1.6;margin:0 4%;text-align:justify}
-h1{text-align:center;font-size:1.6em;margin:2.5em 0 1.2em;line-height:1.25;page-break-before:always}h2{font-size:1.25em;margin:1.6em 0 .6em;line-height:1.3}
+h1{text-align:center;font-size:1.6em;margin:2.5em 0 1.2em;line-height:1.25;page-break-before:always}h2{font-size:1.25em;margin:1.6em 0 .6em;line-height:1.3${book.play?';text-align:center':''}}
 p{margin:0;text-indent:1.3em}h1+p,h2+p,.fnp+p,figure+p{text-indent:0}
 a.nr{vertical-align:super;font-size:.7em;text-decoration:none;line-height:0}
 aside{font-size:.85em;margin:.6em 0;padding-${rtl?'right':'left'}:.8em;border-${rtl?'right':'left'}:2px solid #999}aside p,p.fnp{text-indent:0}p.fnp{font-size:.85em;color:#555;margin:.5em 0}

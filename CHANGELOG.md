@@ -2,6 +2,16 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.3 — 2026-12-14
+
+Plays:
+
+- Speech or a stage direction that runs on from the page before is now linked to it automatically, shown as "part of the previous paragraph" in proofreading.
+- A speech carries on as speech, and a direction carries on as a direction.
+- Choosing "part of the previous paragraph" at the top of a page keeps the block a speech or a direction. Before, it turned the block into a plain paragraph and joined it to the wrong place.
+- A running header left as text is no longer what a page's first paragraph gets joined to.
+- Subheadings (scene titles) are centered, in the EPUB and in proofreading.
+
 ## 1.1.2 — 2026-12-13
 
 - Page numbers in wide page margins are now caught as headers/footers, including a number misread with a letter (like "2ב").
