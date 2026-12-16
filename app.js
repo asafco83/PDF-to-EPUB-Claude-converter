@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.3'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.4'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -460,20 +460,27 @@ function playMark(lines,W,bh,rightM,leftM){const L=lines.filter(l=>!['hf','fn'].
   // centered lines (act and scene titles) stay headings; anything else the size rule called a heading is speech set large
   for(const l of L){if(l.k==='h1'||l.k==='h2'){const ri=rightM-l._R,li=l._L-leftM;if(!(Math.abs(ri-li)<bh*2.5&&ri>bh*1.5))l.k=null}}
   const B=L.filter(l=>!l.k||l.k==='p');
-  for(const l of B){const ri=rightM-l._R,li=l._L-leftM;if(ri>bh*2&&Math.abs(ri-li)<bh*2.5&&l.h>=bh*.95&&nW(l)<=6&&l.t.replace(/[^\p{L}]/gu,'').length>=3){l.k='h2';l.pk=null}} // centered: a scene title
+  const RX=Math.max(rightM,pct(B.map(l=>l._R),.95)); /* the outer edge, where speakers' names stand */
+  const cen=l=>{const ri=RX-l._R,li=l._L-leftM;return ri>bh*2&&li>bh*2&&Math.abs(ri-li)<bh*2.5&&l.t.replace(/[^\p{L}]/gu,'').length>=3};
+  for(const l of B){l.ctc=false;if(!cen(l))continue;if(l.h>=bh*.95&&nW(l)<=4){l.k='h2';l.pk=null}else l.ctc=true} /* centered: a scene title when short and full size, else maybe a centered paragraph */
+  for(let i=0;i<B.length;i++){const l=B[i],pv=B[i-1];if(l.ctc&&pv&&pv.k!=='h2'&&!pv.ctc&&(l._T-pv._B<bh*.6||(l._T-pv._B<bh*1.2&&Math.abs(l._R-pv._R)<bh*.5)))l.ctc=false} /* a short line set tight under a full one ends that paragraph */
+  for(let ch=true;ch;){ch=false;for(let i=0;i<B.length;i++){const l=B[i];if(l.k!=='h2')continue;const nb=[B[i-1],B[i+1]].filter(n=>n&&n.ctc&&Math.abs(n===B[i-1]?l._T-n._B:n._T-l._B)<bh*.9);if(nb.length){l.k='p';l.ctc=true;ch=true}}} /* a short line inside a centered paragraph belongs to it */
   const BB=B.filter(l=>l.k!=='h2');if(BB.length<3)return false;
   const Rs=pct(BB.filter(l=>nW(l)>=1).map(l=>l._R),.9); // the speakers' names stand furthest out
   const fullW=pct(BB.map(l=>l._R-l._L),.95),wide=l=>l._R-l._L>fullW*.85;
-  const cand=[];for(let i=0;i<BB.length-1;i++){const a=BB[i],n=BB[i+1];const d=(a._R-n._R)/bh;if(Math.abs(a._R-Rs)<bh*.5&&nW(a)>=1&&nW(a)<=6&&a._L>leftM+(W-leftM)*.25&&d>=.55&&d<=3&&n._T-a._B<bh*2){const pv=BB[i-1];if(pv&&a._T-pv._B<bh*.6&&wide(pv))continue; /* the short last line of a full-width paragraph */cand.push({l:a,d})}}
+  const cand=[];for(let i=0;i<BB.length-1;i++){const a=BB[i],n=BB[i+1];const d=(a._R-n._R)/bh;if(!a.ctc&&Math.abs(a._R-Rs)<bh*.5&&nW(a)>=1&&nW(a)<=6&&a._L>leftM+(W-leftM)*.25&&d>=.55&&d<=3&&n._T-a._B<bh*2){const pv=BB[i-1];if(pv&&a._T-pv._B<bh*.6&&wide(pv))continue; /* the short last line of a full-width paragraph */cand.push({l:a,d})}}
   if(!cand.length)return false;const S=Math.max(.6,median(cand.map(c=>c.d)));
+  const dd=BB.filter(l=>!l.ctc).map(l=>(Rs-l._R)/bh/S).filter(v=>v>=1.3&&v<3),DC=dd.length?median(dd):1.6; /* where directions start */
+  const onCol=l=>{const v=(Rs-l._R)/bh/S;return Math.abs(v)<.2||Math.abs(v-1)<.25||Math.abs(v-DC)<.3}; /* starts where a name, a speech or a direction starts */
   let state=BB[0]&&((Rs-BB[0]._R)/bh)>=S*.5&&((Rs-BB[0]._R)/bh)<S*1.55?'speech':'none',prev=null;const cs=new Set(cand.map(c=>c.l));
-  for(const l of BB){const d=(Rs-l._R)/bh;
+  for(const l of BB){const d=(Rs-l._R)/bh;l.lk=null;
+    if(l.ctc&&!onCol(l)){l.pk='ct';prev=l;continue}
     if(cs.has(l)){l.pk='spk';state='speech'}
     else if(d>=S*1.3)l.pk='dir';
     else if(prev&&prev.pk==='dir'&&l._T-prev._B<bh*.6&&!cs.has(prev))l.pk='dir'; /* a direction running on, or its paragraph indent */
     else if(d<S*.5)l.pk='dir'; // a full-width direction (the scene's opening text)
     else l.pk=state==='speech'||(prev&&prev.pk==='say')?'say':'dir';
-    if(l.pk==='say')state='speech';l.lk=null;prev=l}
+    if(l.pk==='say')state='speech';prev=l}
   return true}
 function structure(lines,W,H,opt){opt=opt||{};
   lines=lines.filter(l=>l.t&&l.t.trim());if(!lines.length)return{blocks:[],cont:false};
@@ -556,6 +563,7 @@ function structure(lines,W,H,opt){opt=opt||{};
   for(const l of lines){const toks=l.words.map(w=>Object.assign({},w));
     if(isPlay&&l.pk&&!['hf','fn','h1','h2'].includes(l.k)){
       if(l.pk==='spk'){cur={k:'spk',toks,y:l.b[1],auto:true};blocks.push(cur)}
+      else if(l.pk==='ct'){if(cur&&cur.k==='ct'&&prev&&prev.pk==='ct'&&l.b[1]-prev.b[3]<bh*.9)joinToks(cur.toks,toks);else{cur={k:'ct',toks,y:l.b[1],auto:true};blocks.push(cur)}}
       else if(l.pk==='say'){if(cur&&cur.k==='say'&&prev&&prev.pk==='say'&&l.b[1]-prev.b[3]<bh*.9){const full=prev._L<leftM+bh*2.2;if(full)joinToks(cur.toks,toks);else{if(!cur.lb)cur.lb=[0];cur.lb.push(cur.toks.length);cur.toks.push(...toks)}}
         else{cur={k:'say',toks,y:l.b[1],auto:true};blocks.push(cur)}}
       else{if(cur&&cur.k==='dir'&&prev&&prev.pk==='dir'&&l.b[1]-prev.b[3]<bh*.7&&!(l._R<prev._R-bh*.8))joinToks(cur.toks,toks);else{cur={k:'dir',toks,y:l.b[1],auto:true};blocks.push(cur)}}
@@ -745,7 +753,7 @@ function hot(w){document.querySelectorAll('.hot').forEach(e=>e.classList.remove(
 const LAYK=['li','bq','vs','sb','ct'];
 const ML=b=>b.k==='vs'||(b.k==='say'&&b.lb&&b.lb.length>1); // blocks kept line by line: poems, and songs inside a speech
 function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');row.className='blk '+b.k+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
-  const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
+  const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','ct','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
   sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else row.className='blk '+b.k};
   if(b.k==='sb'){const d=document.createElement('div');d.className='tx';d.style.cssText='text-align:center;color:var(--mute);letter-spacing:.5em';d.textContent='* * *';
     if(sbAfterHF(p,b)){d.style.opacity='.45';const n=document.createElement('span');n.className='sm';n.style.letterSpacing='0';n.textContent='  '+t('sb_hf');d.append(n)}
@@ -1124,12 +1132,12 @@ async function claudePage(p,sig,par){if(!sampleFn||!imgOK||p.status!=='done'||(q
   const prompt=`Transcribe this scanned book page${parts>1?' (given as '+parts+' images, top to bottom, slightly overlapping: do not repeat the overlap)':''}. The book is in Hebrew${book.eng?', possibly with some English':''}.
 Write the text exactly as printed, in logical reading order${niqOut()==='full'?', keeping all niqqud exactly as printed':niqOut()==='partial'?', copying niqqud only on the words where it is printed and adding none elsewhere':niqOut()==='drop'?', without niqqud':''}. For two-column pages read the right column first.
 ${sheetP}Leave out running headers, running footers and page numbers. Join lines into paragraphs (no line breaks inside a paragraph)${book.play?', except inside a song or poem in a speech: there put \n between its lines':''}.
-Reply with only JSON: {"cont":true|false,"blocks":[{"k":${book.play?'"h1"|"h2"|"spk"|"say"|"dir"|"fn"':'"h1"|"h2"|"p"|"fn"'},"t":"..."}],"unsure":["..."]}
+Reply with only JSON: {"cont":true|false,"blocks":[{"k":${book.play?'"h1"|"h2"|"spk"|"say"|"dir"|"ct"|"fn"':'"h1"|"h2"|"p"|"fn"'},"t":"..."}],"unsure":["..."]}
 In "unsure" list only words whose printed letters or marks you could not make out, spelled exactly as in your text; [] if none (the usual case). Hebrew words often allow several pronunciations or meanings: that is NOT uncertainty, because you are copying printed letters, not interpreting them. Doubt only what you cannot see: a letter or mark that is blurred, broken, cut off or covered. Normally well over 98% of words are certain.
-k: h1 chapter title, h2 heading, ${book.play?'spk the speaker\'s name line (with any note in brackets after it, e.g. "אלבוס (מבולבל)"), say what that speaker says (each speech its own block; a speech that goes on after a stage direction is a new say block), dir a stage direction (each paragraph its own block),':'p paragraph,'} fn footnote (start it with its marker, e.g. "1. ..."). cont = true if the first paragraph clearly continues a sentence from the previous page.`;
+k: h1 chapter title, h2 heading, ${book.play?'spk the speaker\'s name line (with any note in brackets after it, e.g. "אלבוס (מבולבל)"), say what that speaker says (each speech its own block; a speech that goes on after a stage direction is a new say block), dir a stage direction (each paragraph its own block), ct a centered line or paragraph that is not a heading,':'p paragraph,'} fn footnote (start it with its marker, e.g. "1. ..."). cont = true if the first paragraph clearly continues a sentence from the previous page.`;
   let ok=false;try{curCtl=myCtl;const r=await askJSON(prompt,{images:blobs,modelTier:book.tier||'default',signal:myCtl.signal});
     book.used=(book.used||0)+est;book.batches=(book.batches||0)+1;clearPause();
-    if(r&&Array.isArray(r.blocks)){p.blocks=r.blocks.filter(b=>b&&typeof b.t==='string'&&b.t.trim()).map(b=>{const k=['h1','h2','p','fn'].concat(book.play?['spk','say','dir']:[]).includes(b.k)?b.k:'p';
+    if(r&&Array.isArray(r.blocks)){p.blocks=r.blocks.filter(b=>b&&typeof b.t==='string'&&b.t.trim()).map(b=>{const k=['h1','h2','p','fn'].concat(book.play?['spk','say','dir','ct']:[]).includes(b.k)?b.k:'p';
       const ls=String(b.t).replace(BIDI_MARKS,'').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const toks=[],lb=[];
       for(const x of ls){lb.push(toks.length);toks.push(...x.split(' ').map(w=>({t:w,c:100,f:'fx'})))}
       const o={k,toks};if(k==='say'&&lb.length>1)o.lb=lb;return o});p.cont=!!r.cont;p.src='claude';placeFigs(p);{const doubt=new Set((Array.isArray(r.unsure)?r.unsure:[]).map(x=>String(x).trim()));if(doubt.size)for(const b of p.blocks)for(const w of b.toks)if(doubt.has(w.t)||doubt.has(w.t.replace(/[^\p{L}\p{M}]+$/u,''))){w.f='cl';w.sg=true}}await savePage(p);ok=true;if(!par)toast(t('pg_claude_done'))}

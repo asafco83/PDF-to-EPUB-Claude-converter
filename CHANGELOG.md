@@ -2,6 +2,16 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.4 — 2026-12-16
+
+Plays:
+
+- "Centered" is now in the block menu, after "Stage direction".
+- **Reading the page:** centered lines that aren't a short title become a centered paragraph.
+  - A one-line stage direction that only looks centered stays a direction, because it starts where directions start.
+  - The short last line of a paragraph also stays part of its paragraph.
+- **Claude:** when it reads whole pages, it can mark centered paragraphs too.
+
 ## 1.1.3 — 2026-12-14
 
 Plays:
