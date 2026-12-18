@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.4'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.5'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -752,6 +752,8 @@ async function renderReview(){document.body.classList.toggle('play',!!(book&&boo
 function hot(w){document.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(w._el)w._el.classList.add('hot');if(w._bx)w._bx.classList.add('hot')}
 const LAYK=['li','bq','vs','sb','ct'];
 const ML=b=>b.k==='vs'||(b.k==='say'&&b.lb&&b.lb.length>1); // blocks kept line by line: poems, and songs inside a speech
+function parenMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
+  toks.forEach((w,i)=>{const t=w.t;if(open<0&&t.includes('(')){open=i}if(open>=0&&t.lastIndexOf(')')>t.lastIndexOf('(')){if(i-open<60)for(let j=open;j<=i;j++)m[j]=true;open=-1}});return m} /* words from an opening bracket to its closing one; an unclosed bracket marks nothing, as in the EPUB */
 function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');row.className='blk '+b.k+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
   const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','ct','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
   sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else row.className='blk '+b.k};
@@ -760,7 +762,8 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
     row.append(sel,d);return row}
   const tx=document.createElement('div');tx.className='tx';tx.contentEditable='true';tx.spellcheck=false;const txt=b.toks.map(w=>w.t).join(' ');tx.dir=HEB.test(txt)?'rtl':'auto';
   const brk=new Set(ML(b)?b.lb.slice(1):[]);
-  b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?'\n':' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'');s.textContent=w.t;w._el=s;
+  const inPar=(b.k==='say'||b.k==='spk')?parenMask(b.toks):null; /* a direction inside a speech, set as the EPUB sets it */
+  b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?'\n':' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'')+(inPar&&inPar[i]?' par':'');s.textContent=w.t;w._el=s;
     if(w.f==='q'||w.f==='cl'||w.f==='fx'||w.f==='au'){s.title=(w.f==='cl'?t('cl_tip')+' · ':'')+(w.o?w.o+' → ':'')+t('conf')+' '+w.c+'%';s.onclick=e=>{if(w.f==='q'||w.f==='cl'){e.preventDefault();openPop(p,w,s)}else hot(w)}}tx.append(s)});
   tx.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
   const sync=()=>{if(tx.dataset.dead)return;if(ML(b)){const ls=tx.innerText.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const cur2=b.toks.map(w=>w.t).join(' ');

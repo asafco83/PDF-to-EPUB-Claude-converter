@@ -2,6 +2,18 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.5 — 2026-12-18
+
+Plays, in proofreading:
+
+- Each kind of block has its own color, so a wrong kind stands out:
+  - Speaker is blue.
+  - Text is yellow.
+  - Stage direction is purple.
+  - Centered is teal.
+- Notes in brackets inside a speaker's text are set the way the EPUB sets them: regular weight and smaller.
+- If a bracket wasn't read, its note stays bold, so a missing bracket is easy to spot.
+
 ## 1.1.4 — 2026-12-16
 
 Plays:
