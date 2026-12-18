@@ -2,6 +2,10 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.6 — 2026-12-18
+
+- In proofreading, stage directions in plays no longer have a background color. Only the purple stripe marks them now.
+
 ## 1.1.5 — 2026-12-18
 
 Plays, in proofreading:

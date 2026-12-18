@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.5'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.6'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
