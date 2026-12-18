@@ -2,6 +2,11 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.10 — 2026-12-18
+
+- In plays, stage directions now read gray in proofreading wherever they stand, approved or not. This covers direction blocks and notes in brackets inside a speaker's name or text.
+- Unsure words keep their red or amber.
+
 ## 1.1.9 — 2026-12-18
 
 - In plays, a note in brackets inside a speaker's text now takes the stage-direction color (light gray) while it waits for approval.
