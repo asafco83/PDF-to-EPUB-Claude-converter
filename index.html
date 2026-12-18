@@ -179,13 +179,10 @@ h2{font-size:20px;margin:0 0 10px}
 .blk .tx{font-size:18px;line-height:1.75;padding:2px 6px;border-radius:6px;white-space:pre-wrap}
 .blk.h1 .tx{font-size:24px;font-weight:700;text-align:center}.blk.h2 .tx{font-size:20px;font-weight:600}body.play .blk.h2 .tx{text-align:center}
 .blk.fn .tx{font-size:15px;color:var(--mute)}.blk.bq .tx{margin-inline:28px;font-size:17px}.blk.vs .tx{font-style:italic}.blk.ct .tx{text-align:center}
-/* plays: each kind has its own tint, so a wrong kind shows at a glance */
-.blk.spk,.blk.say,.blk.dir,body.play .blk.ct{padding-inline:8px;border-radius:6px;margin-block:2px;border-bottom:0;border-inline-start:4px solid}
-.blk.spk{background:#e6eefc;border-inline-start-color:#3b6fd8}
-.blk.say{background:#fdf3d9;border-inline-start-color:#d79a10}
-.blk.dir{background:none;border-inline-start-color:#8a63c7} /* directions: no tint, the stripe is enough */
-body.play .blk.ct{background:#e2f4f1;border-inline-start-color:#1f9a88}
-.blk.spk select{border-color:#3b6fd8}.blk.say select{border-color:#d79a10}.blk.dir select{border-color:#8a63c7}body.play .blk.ct select{border-color:#1f9a88}.blk.li .tx{padding-inline-start:18px}
+/* plays: words Claude fixed (not yet approved) take their block's color, so a wrong kind shows at a glance; text stays green */
+.blk.spk .w.fx{background:light-dark(#e3ecfd,#1c2a45);color:light-dark(#1f4fb3,#9dbcf5)}
+.blk.dir .w.fx{background:light-dark(#efe7fa,#2f2440);color:light-dark(#6a3fae,#c9b1ef)}
+body.play .blk.ct .w.fx{background:light-dark(#ecebe7,#33322e);color:light-dark(#55524a,#cfcbc0)}.blk.li .tx{padding-inline-start:18px}
 .blk.auto{outline:1.5px dotted var(--acc);outline-offset:2px;border-radius:6px}.blk.hotb{background:var(--acc-bg)}.blk.hf .tx{font-size:14px;color:var(--mute);text-decoration:line-through}
 .w{border-radius:3px}.w.q{background:var(--red-bg);color:var(--red);cursor:pointer;box-shadow:inset 0 -2px 0 var(--red)}
 .w.fx{background:var(--grn-bg);color:var(--grn)}.w.cl{background:light-dark(#fdf0d5,#3a2e12);color:var(--amb);cursor:pointer;box-shadow:inset 0 -2px 0 var(--amb)}.chip.amb{background:light-dark(#fdf0d5,#3a2e12);color:var(--amb)}.scan .bx.cl{background:rgba(255,176,0,.45)}.w.au{box-shadow:inset 0 -2px 0 var(--acc)}

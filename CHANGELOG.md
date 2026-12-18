@@ -2,6 +2,15 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.7 — 2026-12-18
+
+- In plays, proofreading no longer colors whole blocks.
+- Words that Claude fixed and that you haven't approved yet take their block's color instead of green:
+  - Speaker is blue.
+  - Text stays green.
+  - Stage direction is purple.
+  - Centered is gray.
+
 ## 1.1.6 — 2026-12-18
 
 - In proofreading, stage directions in plays no longer have a background color. Only the purple stripe marks them now.
