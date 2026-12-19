@@ -2,6 +2,12 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.17 — 2026-12-19
+
+- In proofreading, a block marked "part of the previous paragraph" at the top of a page now looks like the block it joins on the page before: paragraph, speaker, text or stage direction.
+- This covers its colors, its indent and its notes in brackets.
+- This matches how it comes out in the EPUB.
+
 ## 1.1.16 — 2026-12-19
 
 Plays: characters' names in stage directions and bracketed notes now get `**` around them in the text itself, so they are bold by default and can be edited.

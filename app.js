@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.16'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.17'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -757,7 +757,8 @@ function boldMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
   toks.forEach((w,i)=>{const t=w.t;let st=open<0&&/^\W*\*\*\S/u.test(t)?i:-1;if(open<0&&t.startsWith('**'))st=i;if(st>=0)open=st;if(open>=0&&/\S\*\*\W*$/u.test(t)&&!(i===open&&!/\*\*.*\S\*\*/u.test(t))){for(let j=open;j<=i;j++)m[j]=true;open=-1}});return m}
 function parenMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
   toks.forEach((w,i)=>{const t=w.t;if(open<0&&t.includes('(')){open=i}if(open>=0&&t.lastIndexOf(')')>t.lastIndexOf('(')){if(i-open<60)for(let j=open;j<=i;j++)m[j]=true;open=-1}});return m} /* words from an opening bracket to its closing one; an unclosed bracket marks nothing, as in the EPUB */
-function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');row.className='blk '+b.k+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
+function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');const dk=b.forceJoin&&p.blocks.indexOf(b)===p.blocks.findIndex(x=>!['x','fn','hf','fig','sb'].includes(x.k))?(prevKind(p)||b.k):b.k; /* text carried on from the page before looks like what it joins */
+  row.className='blk '+dk+(b.forceJoin?' joined':'')+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
   const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','ct','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
   sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else row.className='blk '+b.k};
   if(b.k==='sb'){const d=document.createElement('div');d.className='tx';d.style.cssText='text-align:center;color:var(--mute);letter-spacing:.5em';d.textContent='* * *';
@@ -765,7 +766,7 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
     row.append(sel,d);return row}
   const tx=document.createElement('div');tx.className='tx';tx.contentEditable='true';tx.spellcheck=false;const txt=b.toks.map(w=>w.t).join(' ');tx.dir=HEB.test(txt)?'rtl':'auto';
   const brk=new Set(ML(b)?b.lb.slice(1):[]),gapS=new Set(ML(b)&&b.gap?b.gap:[]); /* gap: lines that open a new stanza, after an empty line */
-  const inPar=(b.k==='say'||b.k==='spk')?parenMask(b.toks):null,inB=b.toks.some(w=>w.t.includes('**'))?boldMask(b.toks):null; /* a direction inside a speech, set as the EPUB sets it */
+  const inPar=(dk==='say'||dk==='spk')?parenMask(b.toks):null,inB=b.toks.some(w=>w.t.includes('**'))?boldMask(b.toks):null; /* a direction inside a speech, set as the EPUB sets it */
   b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?(gapS.has(i)?'\n\n':'\n'):' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'')+(inPar&&inPar[i]?' par':'')+(inB&&inB[i]?' bd':'');s.textContent=w.t;w._el=s;
     if(w.f==='q'||w.f==='cl'||w.f==='fx'||w.f==='au'){s.title=(w.f==='cl'?t('cl_tip')+' · ':'')+(w.o?w.o+' → ':'')+t('conf')+' '+w.c+'%';s.onclick=e=>{if(w.f==='q'||w.f==='cl'){e.preventDefault();openPop(p,w,s)}else hot(w)}}tx.append(s)});
   tx.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
@@ -1250,6 +1251,8 @@ $('ver').textContent='v'+APP_VERSION;$('ver').title='PDF → EPUB '+APP_VERSION;
 /* ================= EXPORT ================= */
 const TERM={test:t=>/[.!?:;…–—-]$/.test(String(t).replace(/["”״'׳)\]»’]+$/,''))}; // a dash closes interrupted speech // a paragraph is closed by . ! ? : ; … even inside closing quotes; ," or a bare word leaves it open
 // the previous page's text ends mid-paragraph, so this page's first paragraph carries it on
+function prevKind(p){for(let i=p.idx-1;i>=0;i--){const q=pages[i];if(q.skip)continue;if(q.status!=='done'||!q.blocks)return null;
+  for(let j=q.blocks.length-1;j>=0;j--){const b=q.blocks[j];if(['x','fn','hf','fig','sb'].includes(b.k)||!b.toks.length)continue;return b.forceJoin&&j===q.blocks.findIndex(x=>!['x','fn','hf','fig','sb'].includes(x.k))?(prevKind(q)||b.k):b.k}}return null} /* the kind a page's first block takes when it carries on the page before */
 function prevLast(p){for(let i=p.idx-1;i>=0;i--){const q=pages[i];if(q.skip)continue;if(q.status!=='done'||q.asImg)return null;
     for(let j=q.blocks.length-1;j>=0;j--){const b=q.blocks[j];if(['x','fn','hf','fig'].includes(b.k)||(b.k==='sb'&&!b.user&&sbAfterHF(q,b)))continue;return ['p','say','dir'].includes(b.k)&&b.toks.length&&!ML(b)?b:null}return null}return null} /* a song's last line is no open sentence */
 function prevOpen(p){const b=prevLast(p);return !!b&&!TERM.test(b.toks[b.toks.length-1].t)}
