@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.14'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.15'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -772,11 +772,12 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
   const sync=()=>{if(tx.dataset.dead)return;if(ML(b)){const raw=tx.innerText.split('\n').map(x=>x.replace(/\s+/g,' ').trim());const ls=raw.filter(Boolean);const cur2=b.toks.map(w=>w.t).join(' ');
       const flat=ls.join(' ');const lb=[],gap=[];let n=0,blank=false;for(const x of raw){if(!x){blank=true;continue}if(blank&&lb.length)gap.push(n);blank=false;lb.push(n);n+=x.split(' ').length}
       if(flat===cur2&&JSON.stringify(lb)===JSON.stringify(b.lb)&&JSON.stringify(gap)===JSON.stringify(b.gap||[]))return;if(gap.length)b.gap=gap;else delete b.gap;
-      const old=b.toks;b.toks=flat.split(' ').map((x,i)=>old[i]&&old[i].t===x?old[i]:{t:x,c:100,f:'ed'});b.lb=lb;savePage(p);renderQueue();return}
+      const old=b.toks;b.toks=flat.split(' ').map((x,i)=>old[i]&&old[i].t===x?old[i]:{t:x,c:100,f:'ed'});b.lb=lb;savePage(p);renderQueue();boldNow();return}
     const nt=tx.textContent.replace(/\s+/g,' ').trim();if(nt===b.toks.map(w=>w.t).join(' '))return;
     const words=nt?nt.split(' '):[];if(words.length===b.toks.length){words.forEach((x,i)=>{const w=b.toks[i];if(w.t!==x){noteUserFix(w.t,x);if(!w.o)w.o=w.t;w.t=x;w.f='ed';w.c=100}});saveBook()}
     else b.toks=words.map(x=>{const old=b.toks.find(w=>w.t===x);return old?old:{t:x,c:100,f:'ed'}});
-    savePage(p);renderQueue()};
+    savePage(p);renderQueue();boldNow()};
+  function boldNow(){if(!b.toks.some(w=>w.t.includes('**'))&&!tx.querySelector('.w.bd'))return;const i=p.blocks.indexOf(b);if(i<0||!row.isConnected)return;const nr=blockEl(p,b,i);row.replaceWith(nr)} /* show **marked** words bold as soon as they're typed */
   tx.addEventListener('blur',sync);
   if(ML(b)){tx.title=t('ml_tip');tx.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();document.execCommand('insertLineBreak')})}
   if(!ML(b)){tx.title=t('split_tip');tx.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const withSB=e.altKey||e.ctrlKey||e.metaKey;e.preventDefault(); // split the paragraph at the cursor

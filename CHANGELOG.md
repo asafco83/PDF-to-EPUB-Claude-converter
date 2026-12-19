@@ -2,6 +2,10 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.15 — 2026-12-19
+
+- In the live text, words wrapped in `**` turn bold as soon as you leave the paragraph. You no longer have to wait for the page to redraw.
+
 ## 1.1.14 — 2026-12-19
 
 - In plays, a speaker's text is now set in regular weight, in the EPUB and in proofreading. It is still indented under the speaker's name.
