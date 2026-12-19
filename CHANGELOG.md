@@ -2,6 +2,17 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.18 — 2026-12-19
+
+Plays: the table of contents now lists acts with their scenes under them.
+
+- **Scene entries:** each scene is named by its scene and place lines, e.g. "תמונה שתים־עשרה – משרד הקסמים, חדר האספות הגדול".
+  - These are the subheading and centered lines right under the act line.
+- **Grouping:**
+  - Scenes that repeat the same act line are grouped under one act.
+  - A scene that opens with only its scene line, without repeating the act, starts its own part under the current act.
+- **Readers:** both the EPUB 3 contents and the older NCX contents are nested.
+
 ## 1.1.17 — 2026-12-19
 
 - In proofreading, a block marked "part of the previous paragraph" at the top of a page now looks like the block it joins on the page before: paragraph, speaker, text or stage direction.

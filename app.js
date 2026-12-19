@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.17'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.18'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -1296,7 +1296,7 @@ function hfDropSet(){const cnt=new Map();for(const p of pages)for(const b of p.b
 const normHF=b=>{if(b.hfKey)return b.hfKey;const ws=b.toks.map(w=>w.t.replace(NIQ,'').replace(/[^\p{L}]/gu,'')).filter(x=>x.length>=2);return ws.length?ws.join(' '):b.toks.map(w=>w.t).join(' ').replace(/\d+/g,'#').replace(/\s+/g,' ').trim()};
 const numish=s=>/^[\s\p{P}\p{S}\d]+$/u.test(s)||(/\d/.test(s)&&s.replace(/[\s\p{P}\p{S}]/gu,'').length<=4&&/^[\s\p{P}\p{S}\d]*\p{L}?[\s\p{P}\p{S}\d]*$/u.test(s))|| /* a page number with a misread digit, like 2ב *//^[\s\d\-–—.·|•()\[\]#\/\\]+$/.test(s)||/^[\s\-–—]*[א-ת]{1,3}['׳"״]?[\s\-–—]*$/.test(s);
 function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let lastP=null;let afterHF=false;let nNotes=0;let nPages=0;let pend=0;let unsure=0;
-  const newCh=(title,key,pg)=>{ch={title,key,page:pg,items:[]};chapters.push(ch);lastP=null};
+  const newCh=(title,key,pg)=>{ch={title,key,page:pg,items:[],act:ch&&ch.act||null,sub:[],head:true};chapters.push(ch);lastP=null}; /* plays: act = the act line over the scene, sub = the scene and place lines under it, gathered while head is on */
   for(const p of pages){if(p.skip)continue;if(p.status!=='done'){pend++;continue}nPages++;
     if(p.asImg){if(!ch)newCh(null,'front',p.idx);ch.items.push({k:'img',page:p.idx});lastP=null;continue}
     const off=book.layoutOff||{};const blocks=p.blocks.map(b=>{let k=b.k,lb=b.lb;if(LAYK.includes(k)&&off[k]){if(k==='sb')k='x';else{k='p';lb=null}}return{k,lb,gap:lb?b.gap:null,b:b.b,y:b.y,forceJoin:b.forceJoin,noJoin:b.noJoin,hfDec:b.hfDec,hfKey:b.hfKey,user:b.user,grown:b.grown,toks:b.toks.map(w=>({t:w.t,f:w.f}))}});
@@ -1306,7 +1306,11 @@ function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let las
     const pageParas=[];let first=true;
     body.forEach((b,bi)=>{let k=b.k;if(k==='x')return;if(k==='fig'){afterHF=false;if(!ch)newCh(null,'front',p.idx);ch.items.push({k:'fig',page:p.idx,b:b.b,grown:b.grown});return}const text=b.toks.map(w=>w.t).join(' ');if(k==='hf'){if(b.hfDec==='drop'||(!b.hfDec&&(numish(text)||drop.has(normHF(b))))){afterHF=true;return}k='p';if(b.y>p.h*.85&&lastP&&pageParas.includes(lastP)&&!TERM.test(lastP.toks[lastP.toks.length-1].t)){joinToks(lastP.toks,b.toks);return}}
       if(k!=='sb')afterHF=false;
-      if(k==='h1'){const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};if(ed.merge&&ch){ch.items.push({k:'h2',toks:b.toks});lastP=null}else{newCh(ed.title||text,key,p.idx);ch.items.push({k:'h1',toks:ed.title?ed.title.split(' ').map(x=>({t:x})):b.toks})}first=false;return}
+      const plain=text.replace(/\*\*/g,'');
+      if(book.play&&k==='h2'&&ch&&!ch.head&&!(book.chapEdits[p.idx+'-'+bi]||{}).merge){newCh(plain,p.idx+'-'+bi,p.idx)} /* a scene that opens without repeating its act */
+      if(book.play&&ch&&ch.head&&(k==='h2'||k==='ct')&&ch.sub.length<3)ch.sub.push(plain);
+      if(ch&&k!=='h1'&&k!=='h2'&&k!=='ct')ch.head=false;
+      if(k==='h1'){const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};if(ed.merge&&ch){ch.items.push({k:'h2',toks:b.toks});lastP=null}else{newCh(ed.title||text,key,p.idx);ch.act=(ed.title||plain);ch.items.push({k:'h1',toks:ed.title?ed.title.split(' ').map(x=>({t:x})):b.toks})}first=false;return}
       if(!ch)newCh(null,'front',p.idx);
       if((k==='say'||k==='dir'||(k==='p'&&book.play))&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf); /* the last block of the page before, whatever its kind; a running header kept as text doesn't count */if(pv&&['say','dir','p','ct','spk','bq','li','vs'].includes(pv.k)){if(pv.lb&&pv.lb.length>1)pv.lb.push(pv.toks.length);joinToks(pv.toks,b.toks);first=false;return}}
       if(k==='p'&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf&&['p','bq','li','ct','say','dir'].includes(x.k));if(pv){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
@@ -1417,11 +1421,17 @@ figure{margin:0;text-align:center;page-break-inside:avoid}\nul.lst{list-style:no
       closeC('');
       if(!c.items.some(i=>i.k==='h1'))html=`<h1 id="t${ci}" style="display:none">${X(ct)}</h1>\n`+html;
       z.file('OEBPS/'+fn,head(ct)+`<body><section epub:type="chapter">\n${html}</section></body></html>`);
-      man.push(`<item id="c${ci+1}" href="${fn}" media-type="application/xhtml+xml"/>`);spine.push(`<itemref idref="c${ci+1}"/>`);toc.push({fn,ct})}
-    const nav=head(title)+`<body><nav epub:type="toc" id="toc"><h1>${lang==='en'?'Contents':'תוכן העניינים'}</h1><ol>\n${toc.map(x=>`<li><a href="${x.fn}">${X(x.ct)}</a></li>`).join('\n')}\n</ol></nav>
+      man.push(`<item id="c${ci+1}" href="${fn}" media-type="application/xhtml+xml"/>`);spine.push(`<itemref idref="c${ci+1}"/>`);toc.push({fn,ct,act:book.play?c.act:null,sub:book.play&&c.sub&&c.sub.length?c.sub.join(' – '):null})}
+    /* plays: acts hold their scenes, each scene named by its scene and place lines */
+    const nested=book.play&&toc.some(x=>x.sub&&x.act),groups=[];if(nested)for(const x of toc){const g=groups[groups.length-1];if(x.act&&g&&g.act===x.act)g.kids.push(x);else groups.push({act:x.act,fn:x.fn,ct:x.ct,kids:x.act?[x]:[]})}
+    const navLi=g=>g.act&&g.kids.length&&g.kids.some(k=>k.sub)?`<li><a href="${g.fn}">${X(g.act)}</a><ol>${g.kids.map(k=>`<li><a href="${k.fn}">${X(k.sub||k.ct)}</a></li>`).join('')}</ol></li>`:`<li><a href="${g.fn}">${X(g.act||g.ct)}</a></li>`;
+    let po=0;const order=new Map();for(const x of toc)order.set(x.fn,++po);
+    const ncxPt=(lab,fn,kids,id)=>`<navPoint id="${id}" playOrder="${order.get(fn)}"><navLabel><text>${X(lab)}</text></navLabel><content src="${fn}"/>${kids||''}</navPoint>`;
+    const ncxPts=nested?groups.map((g,gi)=>g.act&&g.kids.some(k=>k.sub)?ncxPt(g.act,g.fn,g.kids.map((k,ki)=>ncxPt(k.sub||k.ct,k.fn,'',`np${gi+1}_${ki+1}`)).join(''),`np${gi+1}`):ncxPt(g.act||g.ct,g.fn,'',`np${gi+1}`)).join(''):toc.map((x,i)=>ncxPt(x.ct,x.fn,'',`np${i+1}`)).join('');
+    const nav=head(title)+`<body><nav epub:type="toc" id="toc"><h1>${lang==='en'?'Contents':'תוכן העניינים'}</h1><ol>\n${nested?groups.map(navLi).join('\n'):toc.map(x=>`<li><a href="${x.fn}">${X(x.ct)}</a></li>`).join('\n')}\n</ol></nav>
 <nav epub:type="landmarks" hidden=""><ol>${cblob?'<li><a epub:type="cover" href="cover.xhtml">Cover</a></li>':''}<li><a epub:type="bodymatter" href="${toc[0]?toc[0].fn:'nav.xhtml'}">Start</a></li></ol></nav></body></html>`;
     z.file('OEBPS/nav.xhtml',nav);man.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
-    const ncx=`<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="${lang}"><head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${X(title)}</text></docTitle><navMap>${toc.map((x,i)=>`<navPoint id="np${i+1}" playOrder="${i+1}"><navLabel><text>${X(x.ct)}</text></navLabel><content src="${x.fn}"/></navPoint>`).join('')}</navMap></ncx>`;
+    const ncx=`<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="${lang}"><head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${X(title)}</text></docTitle><navMap>${ncxPts}</navMap></ncx>`;
     z.file('OEBPS/toc.ncx',ncx);man.push('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>');
     const mod=new Date().toISOString().replace(/\.\d+Z$/,'Z');
     const opf=`<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="${lang}"${rtl?' dir="rtl"':''}>
