@@ -2,6 +2,18 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.16 — 2026-12-19
+
+Plays: characters' names in stage directions and bracketed notes now get `**` around them in the text itself, so they are bold by default and can be edited.
+
+- **Which names:**
+  - A name counts once it appears as a speaker at least twice.
+  - A name with a Hebrew prefix letter is marked too, for example ל**רוז**.
+- **Editing:**
+  - Each name is added once per block. If you remove the stars, they don't come back.
+  - A name made of unsure words waits until it is fixed.
+- **EPUB:** names are no longer bolded behind the scenes. Only the stars decide.
+
 ## 1.1.15 — 2026-12-19
 
 - In the live text, words wrapped in `**` turn bold as soon as you leave the paragraph. You no longer have to wait for the page to redraw.

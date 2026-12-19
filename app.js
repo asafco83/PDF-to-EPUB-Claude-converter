@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.15'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.16'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -736,7 +736,7 @@ $('asimg').onclick=()=>{const p=pages[cur];p.asImg=!p.asImg;savePage(p);renderRe
 $('rerun').onclick=async()=>{const p=pages[cur];if(!pdf)return;$('rerun').disabled=true;try{const s=await getScheduler();await processPage(p,s,true);toast(t('rerun_done'))}catch(e){toast(t('ocr_fail',{e:e.message||e}))}$('rerun').disabled=false;renderReview()};
 $('claudepg').onclick=()=>claudePage(pages[cur]);
 
-async function renderReview(){document.body.classList.toggle('play',!!(book&&book.play));if(!book)return;await hfRepeat();await autoJoin();const p=pages[cur];if(p){$('unreppg').classList.toggle('hide',!p.rep);$('reptag').classList.toggle('hide',!p.rep);$('reptag').textContent=p.rep?t('rep_tag',{f:p.repName||''}):''}$('pgnum').value=cur+1;$('pgof').textContent=`/ ${fmt(pages.length)}`;
+async function renderReview(){document.body.classList.toggle('play',!!(book&&book.play));if(!book)return;await hfRepeat();await autoJoin();await nameStars();const p=pages[cur];if(p){$('unreppg').classList.toggle('hide',!p.rep);$('reptag').classList.toggle('hide',!p.rep);$('reptag').textContent=p.rep?t('rep_tag',{f:p.repName||''}):''}$('pgnum').value=cur+1;$('pgof').textContent=`/ ${fmt(pages.length)}`;
   const ch=$('pgchips');ch.textContent='';const addc=(txt,cl)=>{const s=document.createElement('span');s.className='chip '+(cl||'');s.textContent=txt;ch.append(s)};
   if(p.skip)addc(t('p_skip'));else if(p.status!=='done')addc(t('p_todo'));else{addc(p.src==='text'?t('p_text'):p.src==='claude'?t('p_claude'):t('p_scan'));if(p.asImg)addc(t('p_img'));if(p.skew)addc(t('skew_n',{n:p.skew}));if(p.warp)addc(t('warp_n'));if(p.niq)addc(t('niq_n',{n:p.niq}));{const nf=p.blocks.filter(b=>b.k==='fig').length;if(nf)addc(t('fig_n',{n:nf}))}const q=countQPage(p);if(q)addc(t('unsure_n',{n:q}),'red');const cq=countCLPage(p);if(cq)addc(t('cl_n',{n:cq}),'amb');const fx=p.blocks.reduce((a,b)=>a+b.toks.filter(w=>w.f==='fx').length,0);if(fx)addc(t('fixed_n',{n:fx}),'grn')}
   $('skippg').textContent=p.skip?t('unskip_pg'):t('skip_pg');$('asimg').textContent=p.asImg?t('as_text'):t('as_img');
@@ -1261,6 +1261,26 @@ function inOpen(p,b){if(b.k!=='p'||b.forceJoin||b.user||b.noJoin)return false;le
   return !TERM.test(a.toks[a.toks.length-1].t)}
 // carry unfinished paragraphs on: inside a page the pieces are merged into one paragraph (Enter splits it again);
 // across pages the first paragraph is set to 'part of the previous paragraph', so you can see where it happened
+/* plays: characters' names in stage directions and bracketed notes get ** around them, once per name per block, so they are bold by default and the user can take the stars away */
+const NMBARE=t=>t.normalize('NFC').replace(/\p{M}/gu,'').replace(/[׳’`]/g,"'");
+async function nameStars(){if(!book||!book.play)return;const cnt=new Map();
+  for(const p of pages){if(p.status!=='done'||p.skip||!p.blocks)continue;for(const b of p.blocks){if(b.k!=='spk')continue;const n=NMBARE(b.toks.map(w=>w.t).join(' ').replace(/\*/g,'')).replace(/\(.*$/,'').replace(/[:.,\s]+$/,'').trim();if(!n||n.length>30)continue;
+    for(const part of n.split(/\s+ו(?=\S)|\s*,\s*/)){const x=part.trim();if(x.length>=2&&!/^(כולם|כולן|כל|שניהם|שתיהן)$/.test(x))cnt.set(x,(cnt.get(x)||0)+1)}}}
+  const names=[...cnt].filter(([,c])=>c>=2).map(([n])=>n.split(' ')).sort((a,b)=>b.length-a.length);if(!names.length)return;
+  const LEAD=/^[("“״\[]*/u,TRAIL=/[.,;:!?"״”)\]…–—-]*$/u;
+  for(const p of pages){if(p.status!=='done'||p.skip||!p.blocks)continue;let ch=false;
+    for(const b of p.blocks){if(!['dir','say','spk'].includes(b.k)||!b.toks.length)continue;const mask=b.k==='dir'?null:parenMask(b.toks);if(mask&&!mask.some(Boolean))continue;
+      const seen=new Set(b.nmK||[]);const core=b.toks.map(w=>{const t=NMBARE(w.t);return t.replace(LEAD,'').replace(TRAIL,'')});
+      for(let i=0;i<b.toks.length;i++){if(mask&&!mask[i])continue;if(b.toks[i].t.includes('**'))continue;
+        for(const nm of names){const key=nm.join(' ');if(seen.has(key)&&!(b._nmNew&&b._nmNew.has(key)))continue;const k=nm.length;if(i+k>b.toks.length)continue;
+          let ok=true,pre='';for(let q=0;q<k;q++){let c=core[i+q];if(q===0){const m=c.match(/^([והלשבמכ]{0,2})(.*)$/u);if(c!==nm[0]&&m&&m[2]===nm[0]&&m[1])pre=m[1];c=c.slice(pre.length)}if(c!==nm[q]||(mask&&!mask[i+q])||b.toks[i+q].t.includes('**')){ok=false;break}}
+          if(!ok)continue;const ws=b.toks.slice(i,i+k);if(ws.some(w=>w.f==='q'||w.f==='cl')){(b._nmSkip=b._nmSkip||new Set()).add(key);continue} /* unsure: try again once it is fixed */
+          const a=ws[0],z=ws[k-1];const lead=(a.t.match(LEAD)||[''])[0];let pos=lead.length;let seenPre=0;while(seenPre<pre.length&&pos<a.t.length){if(/\p{L}/u.test(a.t[pos]))seenPre++;pos++}while(pos<a.t.length&&/\p{M}/u.test(a.t[pos]))pos++;
+          a.t=a.t.slice(0,pos)+'**'+a.t.slice(pos);const tr=(z.t.match(TRAIL)||[''])[0];z.t=z.t.slice(0,z.t.length-tr.length)+'**'+tr;ch=true;
+          (b._nmNew=b._nmNew||new Set()).add(key);i+=k-1;break}}
+      for(const nm of names){const key=nm.join(' ');if(!(b._nmSkip&&b._nmSkip.has(key)))seen.add(key)}delete b._nmSkip;delete b._nmNew;
+      const arr=[...seen];if(JSON.stringify(arr)!==JSON.stringify(b.nmK||[])){b.nmK=arr;ch=true}}
+    if(ch)await savePage(p)}}
 async function autoJoin(){let n=0;for(const p of pages){if(p.status!=='done'||p.skip||!p.blocks)continue;let ch=false;
     for(let i=1;i<p.blocks.length;i++){const b=p.blocks[i];if(!inOpen(p,b))continue;let j=i-1;while(j>=0&&['x','fn'].includes(p.blocks[j].k))j--;const a=p.blocks[j];
       joinToks(a.toks,b.toks);p.blocks.splice(i,1);i--;ch=true;n++}
@@ -1379,7 +1399,7 @@ figure{margin:0;text-align:center;page-break-inside:avoid}\nul.lst{list-style:no
         if(it.k==='vs'){const lb=(it.lb&&it.lb.length?it.lb:[0]).concat([it.toks.length]);const segs=[],gp=new Set(it.gap||[]);for(let q=0;q+1<lb.length;q++){const sg=it.toks.slice(lb[q],lb[q+1]);if(sg.length)segs.push((q&&gp.has(lb[q])?'<br/>':'')+inline(sg))} /* an empty line before a new stanza */html+=`<p class="verse"${dirAttr(it.toks)}>${segs.join('<br/>')}</p>\n`+notesHtml(it);continue}
         if(it.k==='spk'){html+=`<p class="spk"${dirAttr(it.toks)}>${playHtml(inline(it.toks),false)}</p>\n`;continue}
         if(it.k==='say'){const lb=(it.lb&&it.lb.length?it.lb:[0]).concat([it.toks.length]);const segs=[],gp=new Set(it.gap||[]);for(let q=0;q+1<lb.length;q++){const sg=it.toks.slice(lb[q],lb[q+1]);if(sg.length)segs.push((q&&gp.has(lb[q])?'<br/>':'')+inline(sg))} /* an empty line before a new stanza */html+=`<p class="say"${dirAttr(it.toks)}>${playHtml(segs.join('<br/>'),false)}</p>\n`+notesHtml(it);continue}
-        if(it.k==='dir'){html+=`<p class="sd"${dirAttr(it.toks)}>${playHtml(inline(it.toks),true)}</p>\n`+notesHtml(it);continue}
+        if(it.k==='dir'){html+=`<p class="sd"${dirAttr(it.toks)}>${playHtml(inline(it.toks),false)}</p>\n`+notesHtml(it);continue}
         if(it.k==='sb'){html+='<p class="sb">* * *</p>\n';continue}
         if(it.k==='ct'){html+=`<p class="ct"${dirAttr(it.toks)}>${inline(it.toks)}</p>\n`+notesHtml(it);continue}
         if(it.k==='fig'){const nm=`img/p${it.page+1}_${Math.round(it.b[1])}.jpg`;if(!imgDone.has(nm)){const bm=await pageCanvas(pages[it.page]);if(bm){if(!it.grown&&!it.manual){try{it.b=await growFig(pages[it.page],bm,it.b)}catch(e){}} /* pictures found before the edges were grown */const w=it.b[2]-it.b[0],h=it.b[3]-it.b[1];const cc=document.createElement('canvas');cc.width=Math.round(w);cc.height=Math.round(h);
