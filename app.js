@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.12'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.13'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -753,6 +753,8 @@ async function renderReview(){document.body.classList.toggle('play',!!(book&&boo
 function hot(w){document.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(w._el)w._el.classList.add('hot');if(w._bx)w._bx.classList.add('hot')}
 const LAYK=['li','bq','vs','sb','ct'];
 const ML=b=>b.k==='vs'||(b.k==='say'&&b.lb&&b.lb.length>1); // blocks kept line by line: poems, and songs inside a speech
+function boldMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
+  toks.forEach((w,i)=>{const t=w.t;let st=open<0&&/^\W*\*\*\S/u.test(t)?i:-1;if(open<0&&t.startsWith('**'))st=i;if(st>=0)open=st;if(open>=0&&/\S\*\*\W*$/u.test(t)&&!(i===open&&!/\*\*.*\S\*\*/u.test(t))){for(let j=open;j<=i;j++)m[j]=true;open=-1}});return m}
 function parenMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
   toks.forEach((w,i)=>{const t=w.t;if(open<0&&t.includes('(')){open=i}if(open>=0&&t.lastIndexOf(')')>t.lastIndexOf('(')){if(i-open<60)for(let j=open;j<=i;j++)m[j]=true;open=-1}});return m} /* words from an opening bracket to its closing one; an unclosed bracket marks nothing, as in the EPUB */
 function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');row.className='blk '+b.k+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
@@ -763,8 +765,8 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
     row.append(sel,d);return row}
   const tx=document.createElement('div');tx.className='tx';tx.contentEditable='true';tx.spellcheck=false;const txt=b.toks.map(w=>w.t).join(' ');tx.dir=HEB.test(txt)?'rtl':'auto';
   const brk=new Set(ML(b)?b.lb.slice(1):[]),gapS=new Set(ML(b)&&b.gap?b.gap:[]); /* gap: lines that open a new stanza, after an empty line */
-  const inPar=(b.k==='say'||b.k==='spk')?parenMask(b.toks):null; /* a direction inside a speech, set as the EPUB sets it */
-  b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?(gapS.has(i)?'\n\n':'\n'):' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'')+(inPar&&inPar[i]?' par':'');s.textContent=w.t;w._el=s;
+  const inPar=(b.k==='say'||b.k==='spk')?parenMask(b.toks):null,inB=b.toks.some(w=>w.t.includes('**'))?boldMask(b.toks):null; /* a direction inside a speech, set as the EPUB sets it */
+  b.toks.forEach((w,i)=>{if(i)tx.append(brk.has(i)?(gapS.has(i)?'\n\n':'\n'):' ');const s=document.createElement('span');s.className='w'+(w.f?' '+w.f:'')+(inPar&&inPar[i]?' par':'')+(inB&&inB[i]?' bd':'');s.textContent=w.t;w._el=s;
     if(w.f==='q'||w.f==='cl'||w.f==='fx'||w.f==='au'){s.title=(w.f==='cl'?t('cl_tip')+' · ':'')+(w.o?w.o+' → ':'')+t('conf')+' '+w.c+'%';s.onclick=e=>{if(w.f==='q'||w.f==='cl'){e.preventDefault();openPop(p,w,s)}else hot(w)}}tx.append(s)});
   tx.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
   const sync=()=>{if(tx.dataset.dead)return;if(ML(b)){const raw=tx.innerText.split('\n').map(x=>x.replace(/\s+/g,' ').trim());const ls=raw.filter(Boolean);const cur2=b.toks.map(w=>w.t).join(' ');
@@ -1339,7 +1341,7 @@ function buildPlayNames(chs){const m=new Map();for(const c of chs)for(const it o
 function playHtml(h,names){return h.split(/(<[^>]+>)/).map(seg=>{if(seg.startsWith('<'))return seg;let x=seg.replace(/\(([^()]{1,300})\)/g,'<span class="paren">($1)</span>');
     if(names&&playNames.length){const esc=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp('(^|[\\s"״“(—–-])([והלשבמכ]{0,2})('+playNames.map(n=>X(n)).map(esc).join('|')+')(?=$|[\\s.,;:!?"״”)\'׳—–-])','g');
       x=x.split(/(<[^>]+>)/).map(q=>q.startsWith('<')?q:q.replace(re,'$1$2<b class="ch">$3</b>')).join('')}return x}).join('')}
-function inline(toks){return toks.map(w=>{if(w.ref)return X(w.t)+`<a class="nr" epub:type="noteref" id="r${w.ref}" href="#n${w.ref}">${X(w.mk)}</a>`+X(w.after||'');return X(w.t)}).join(' ').replace(/ ([.,;:!?])/g,'$1')}
+function inline(toks){return toks.map(w=>{if(w.ref)return X(w.t)+`<a class="nr" epub:type="noteref" id="r${w.ref}" href="#n${w.ref}">${X(w.mk)}</a>`+X(w.after||'');return X(w.t)}).join(' ').replace(/ ([.,;:!?])/g,'$1').replace(/\*\*(?=\S)([^*<>]+?)(?<=\S)\*\*/g,'<b>$1</b>')} /* **text** typed in proofreading comes out bold; note markers sit inside tags and are left alone */
 function dirAttr(toks){const s=toks.map(w=>w.t).join(' ');return !HEB.test(s)&&LAT.test(s)?' dir="ltr"':''}
 async function buildEpub(){const btn=$('build');btn.disabled=true;$('buildmsg').textContent=t('building');
   try{const A=assemble();let chs=A.chapters.filter(c=>c.items.length);buildPlayNames(chs);

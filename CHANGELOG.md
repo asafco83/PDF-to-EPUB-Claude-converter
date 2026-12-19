@@ -2,6 +2,14 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.13 — 2026-12-19
+
+Text typed between double asterisks, like `**this**`, now comes out bold in the EPUB, without the asterisks.
+
+- It shows bold in proofreading too, where the asterisks stay visible so they can be edited.
+- A single asterisk is left alone.
+- So are footnote markers and scene breaks.
+
 ## 1.1.12 — 2026-12-19
 
 Plays: "part of the previous paragraph" always joins the block just before and takes its kind.
