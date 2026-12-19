@@ -2,6 +2,18 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.11 — 2026-12-19
+
+Empty lines between stanzas, in songs inside a speech and in poems:
+
+- **Proofreading:**
+  - In a block kept line by line, Enter adds a line break, and pressing it twice leaves an empty line.
+  - Deleting the empty line joins the stanzas again.
+- **Reading the page:**
+  - Without Claude, a wider gap between two lines of a song is kept as an empty line.
+  - When Claude reads the page, it marks the empty line too.
+- **EPUB:** the empty line is kept.
+
 ## 1.1.10 — 2026-12-18
 
 - In plays, stage directions now read gray in proofreading wherever they stand, approved or not. This covers direction blocks and notes in brackets inside a speaker's name or text.
