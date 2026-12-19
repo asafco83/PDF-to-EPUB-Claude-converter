@@ -2,6 +2,15 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.12 — 2026-12-19
+
+Plays: "part of the previous paragraph" always joins the block just before and takes its kind.
+
+- **On the same page:**
+  - A speaker's line now counts as the block before.
+  - Before, the join skipped the speaker and joined the text to the previous character's speech.
+- **Across a page turn:** the block joins the last block of the page before, whatever its kind, a running header left as text aside.
+
 ## 1.1.11 — 2026-12-19
 
 Empty lines between stanzas, in songs inside a speech and in poems:

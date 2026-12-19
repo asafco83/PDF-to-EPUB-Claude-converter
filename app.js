@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.11'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.12'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -785,7 +785,7 @@ function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return
   row.append(sel,tx);return row}
 function joinPrev(p,b,quiet){const i=p.blocks.indexOf(b);let j=i-1;while(j>=0&&['hf','x','fig','sb'].includes(p.blocks[j].k))j--;
   if(j>=0&&p.blocks[j].k==='h1'){if(!quiet){toast(t('join_none'));renderReview()}return}
-  while(j>=0&&!['p','bq','li','ct','vs','fn','h2','say','dir'].includes(p.blocks[j].k))j--;
+  while(j>=0&&!['p','bq','li','ct','vs','fn','h2','say','dir','spk'].includes(p.blocks[j].k))j--; /* a speaker counts: skipping it would join the text to someone else's speech */
   if(j>=0){const prev=p.blocks[j];if(ML(prev))prev.lb.push(prev.toks.length);joinToks(prev.toks,b.toks);p.blocks.splice(i,1)}
   else{if(!['say','dir'].includes(b.k))b.k='p';b.forceJoin=true;b.auto=false} // first text on the page: joined to the previous page's last paragraph when the book is built
   savePage(p);if(!quiet)renderReview()}
@@ -1282,7 +1282,7 @@ function assemble(){const drop=hfDropSet();const chapters=[];let ch=null;let las
       if(k!=='sb')afterHF=false;
       if(k==='h1'){const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};if(ed.merge&&ch){ch.items.push({k:'h2',toks:b.toks});lastP=null}else{newCh(ed.title||text,key,p.idx);ch.items.push({k:'h1',toks:ed.title?ed.title.split(' ').map(x=>({t:x})):b.toks})}first=false;return}
       if(!ch)newCh(null,'front',p.idx);
-      if((k==='say'||k==='dir')&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf); /* a running header kept as text is not what the speech carries on */if(pv&&['say','dir','p'].includes(pv.k)){if(pv.lb&&pv.lb.length>1)pv.lb.push(pv.toks.length);joinToks(pv.toks,b.toks);first=false;return}}
+      if((k==='say'||k==='dir'||(k==='p'&&book.play))&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf); /* the last block of the page before, whatever its kind; a running header kept as text doesn't count */if(pv&&['say','dir','p','ct','spk','bq','li','vs'].includes(pv.k)){if(pv.lb&&pv.lb.length>1)pv.lb.push(pv.toks.length);joinToks(pv.toks,b.toks);first=false;return}}
       if(k==='p'&&b.forceJoin&&ch.items.length){const pv=[...ch.items].reverse().find(x=>!x.hf&&['p','bq','li','ct','say','dir'].includes(x.k));if(pv){joinToks(pv.toks,b.toks);pageParas.push(pv);first=false;return}}
             if(k==='p'&&first&&!b.noJoin&&!b.user&&lastP&&!TERM.test(lastP.toks[lastP.toks.length-1].t)){joinToks(lastP.toks,b.toks);pageParas.push(lastP);first=false;return}
       if(k==='p'&&!off.li&&ch.items.length){const pv=ch.items[ch.items.length-1];if(pv.k==='li'){const a=listMark(pv),c2=listMark(b);if(a&&c2&&a.kind===c2.kind&&(a.kind==='b'||c2.v===a.v+1))k='li'}}
