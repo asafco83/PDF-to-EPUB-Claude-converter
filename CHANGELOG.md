@@ -2,6 +2,12 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.20 — 2026-12-20
+
+- In proofreading, moving to the next page opens the text at its top.
+- Moving back opens the page before at its end, so reading runs on across the page turn.
+- Edits on the same page keep the scroll where it was.
+
 ## 1.1.19 — 2026-12-20
 
 - In plays, changing a block's type in proofreading now redraws it at once.
