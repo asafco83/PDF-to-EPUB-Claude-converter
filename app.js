@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.20'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.21'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -708,7 +708,7 @@ async function pageImg(p){const key=book.id+':'+p.idx;if(imgCache.has(key))retur
   const u=URL.createObjectURL(b);imgCache.set(key,u);if(imgCache.size>12){const f=imgCache.keys().next().value;URL.revokeObjectURL(imgCache.get(f));imgCache.delete(f)}return u}
 async function pageCanvas(p){const b=await dbGet('imgs',book.id+':'+p.idx).catch(()=>null);if(!b)return null;const bm=await createImageBitmap(b);return bm}
 $('prev').onclick=()=>{cur=Math.max(0,cur-1);renderReview()};$('next').onclick=()=>{cur=Math.min(pages.length-1,cur+1);renderReview()};
-$('pgnum').onchange=()=>{cur=Math.max(0,Math.min(pages.length-1,(+$('pgnum').value||1)-1));renderReview()};
+$('pgnum').onchange=()=>{cur=Math.max(0,Math.min(pages.length-1,(+$('pgnum').value||1)-1));jumpTop=true;renderReview()}; /* a page picked by number always opens at its top */
 // worth a look: anything but a plain paragraph, a running header, a picture or a scene break that is left out anyway; not what you already set yourself
 const hfGone=b=>{if(b.k!=='hf')return false;const tx=b.toks.map(w=>w.t).join(' ');return b.hfDec==='drop'||(!b.hfDec&&(numish(tx)||hfDropSet().has(normHF(b))))};
 const sbAfterHF=(p,b)=>{if(b.k!=='sb'||b.user)return false;let j=p.blocks.indexOf(b)-1;while(j>=0&&p.blocks[j].k==='x')j--;return !!p.blocks[j]&&hfGone(p.blocks[j])};
@@ -736,7 +736,7 @@ $('asimg').onclick=()=>{const p=pages[cur];p.asImg=!p.asImg;savePage(p);renderRe
 $('rerun').onclick=async()=>{const p=pages[cur];if(!pdf)return;$('rerun').disabled=true;try{const s=await getScheduler();await processPage(p,s,true);toast(t('rerun_done'))}catch(e){toast(t('ocr_fail',{e:e.message||e}))}$('rerun').disabled=false;renderReview()};
 $('claudepg').onclick=()=>claudePage(pages[cur]);
 
-let shownPg=null;
+let shownPg=null,jumpTop=false;
 async function renderReview(){document.body.classList.toggle('play',!!(book&&book.play));if(!book)return;await hfRepeat();await autoJoin();await nameStars();const p=pages[cur];if(p){$('unreppg').classList.toggle('hide',!p.rep);$('reptag').classList.toggle('hide',!p.rep);$('reptag').textContent=p.rep?t('rep_tag',{f:p.repName||''}):''}$('pgnum').value=cur+1;$('pgof').textContent=`/ ${fmt(pages.length)}`;
   const ch=$('pgchips');ch.textContent='';const addc=(txt,cl)=>{const s=document.createElement('span');s.className='chip '+(cl||'');s.textContent=txt;ch.append(s)};
   if(p.skip)addc(t('p_skip'));else if(p.status!=='done')addc(t('p_todo'));else{addc(p.src==='text'?t('p_text'):p.src==='claude'?t('p_claude'):t('p_scan'));if(p.asImg)addc(t('p_img'));if(p.skew)addc(t('skew_n',{n:p.skew}));if(p.warp)addc(t('warp_n'));if(p.niq)addc(t('niq_n',{n:p.niq}));{const nf=p.blocks.filter(b=>b.k==='fig').length;if(nf)addc(t('fig_n',{n:nf}))}const q=countQPage(p);if(q)addc(t('unsure_n',{n:q}),'red');const cq=countCLPage(p);if(cq)addc(t('cl_n',{n:cq}),'amb');const fx=p.blocks.reduce((a,b)=>a+b.toks.filter(w=>w.f==='fx').length,0);if(fx)addc(t('fixed_n',{n:fx}),'grn')}
@@ -748,7 +748,7 @@ async function renderReview(){document.body.classList.toggle('play',!!(book&&boo
       bt.onclick=()=>{p.blocks.splice(at,0,{k:'sb',toks:[],y:(p.blocks[at]||p.blocks[at-1]||{}).y,user:true});savePage(p);renderReview()};g.append(bt);return g}; // a scene break can go between any two blocks
     p.blocks.forEach((b,bi)=>{if(bi>0&&b.k!=='sb'&&p.blocks[bi-1].k!=='sb')tb.append(gap(bi));tb.append(blockEl(p,b,bi))});
     {const key=book.id+':'+cur;if(shownPg!==key){let sc=tb;while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight&&/(auto|scroll)/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
-      const back=shownPg&&shownPg.startsWith(book.id+':')&&cur<+shownPg.split(':').pop();shownPg=key;if(sc&&sc!==document.body)requestAnimationFrame(()=>{sc.scrollTop=back?sc.scrollHeight:0})}} /* next page opens at its top, the page before at its end: reading runs on across the turn */
+      const back=!jumpTop&&shownPg&&shownPg.startsWith(book.id+':')&&cur<+shownPg.split(':').pop();jumpTop=false;shownPg=key;if(sc&&sc!==document.body)requestAnimationFrame(()=>{sc.scrollTop=back?sc.scrollHeight:0})}} /* next page opens at its top, the page before at its end: reading runs on across the turn */
     for(const b of p.blocks)if(b.k==='fig'&&b.b&&p.w){const d=document.createElement('div');d.className='bx fig';d.style.cssText=`left:${b.b[0]/p.w*100}%;top:${b.b[1]/p.h*100}%;width:${(b.b[2]-b.b[0])/p.w*100}%;height:${(b.b[3]-b.b[1])/p.h*100}%`;scan.append(d)}
     for(const b of p.blocks)b.toks.forEach(w=>{if((w.f==='q'||w.f==='cl'||w.f==='fx')&&w.b&&p.w){const d=document.createElement('div');d.className='bx'+(w.f==='fx'?' fx':w.f==='cl'?' cl':'');
       d.style.cssText=`left:${w.b[0]/p.w*100}%;top:${w.b[1]/p.h*100}%;width:${(w.b[2]-w.b[0])/p.w*100}%;height:${(w.b[3]-w.b[1])/p.h*100}%`;d.onclick=()=>{const sp=w._el;if(sp){sp.scrollIntoView({block:'center',behavior:'smooth'});hot(w)}};w._bx=d;scan.append(d)}})}

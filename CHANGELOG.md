@@ -2,6 +2,11 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.21 — 2026-12-20
+
+- In proofreading, a page picked by typing its number always opens at its top, whether it comes before or after the current page.
+- The back button still opens the page before at its end.
+
 ## 1.1.20 — 2026-12-20
 
 - In proofreading, moving to the next page opens the text at its top.
