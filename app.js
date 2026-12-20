@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.18'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.19'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -760,7 +760,8 @@ function parenMask(toks){const m=new Array(toks.length).fill(false);let open=-1;
 function blockEl(p,b,bi){if(b.k==='fig'||(b.k==='x'&&b.b&&!b.toks.length))return figEl(p,b);const row=document.createElement('div');const dk=b.forceJoin&&p.blocks.indexOf(b)===p.blocks.findIndex(x=>!['x','fn','hf','fig','sb'].includes(x.k))?(prevKind(p)||b.k):b.k; /* text carried on from the page before looks like what it joins */
   row.className='blk '+dk+(b.forceJoin?' joined':'')+(b.auto&&LAYK.includes(b.k)?' auto':'');row.dataset.bi=bi;
   const sel=document.createElement('select');for(const k of(b.k==='sb'?['sb','x']:book.play||['spk','say','dir'].includes(b.k)?['spk','say','dir','ct','h1','h2','p','join','vs','fn','hf','x']:['h1','h2','p','join','li','bq','vs','ct','fn','hf','x'])){const o=document.createElement('option');o.value=k;o.textContent=t('t_'+k);sel.append(o)}sel.value=b.forceJoin?'join':b.k;
-  sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else row.className='blk '+b.k};
+  sel.onchange=()=>{if(sel.value==='join'){joinPrev(p,b);return}delete b.forceJoin;const was=b.k;b.k=sel.value;b.user=true;b.auto=false;if(b.k==='vs'&&!b.lb)b.lb=[0];savePage(p);if(was==='vs'||b.k==='vs'||ML({k:was,lb:b.lb})||ML(b))renderReview();else if(book.play&&b.k!==was){const i=p.blocks.indexOf(b);if(i>=0&&row.isConnected)row.replaceWith(blockEl(p,b,i));nameStars().then(()=>{const j=p.blocks.indexOf(b);const r2=document.querySelector('#textbox .blk[data-bi="'+j+'"]');if(r2&&b.toks.some(w=>w.t.includes('**')))r2.replaceWith(blockEl(p,b,j))})} /* redraw: brackets, names and colors follow the new kind */
+    else row.className='blk '+b.k};
   if(b.k==='sb'){const d=document.createElement('div');d.className='tx';d.style.cssText='text-align:center;color:var(--mute);letter-spacing:.5em';d.textContent='* * *';
     if(sbAfterHF(p,b)){d.style.opacity='.45';const n=document.createElement('span');n.className='sm';n.style.letterSpacing='0';n.textContent='  '+t('sb_hf');d.append(n)}
     row.append(sel,d);return row}

@@ -2,6 +2,12 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.19 — 2026-12-20
+
+- In plays, changing a block's type in proofreading now redraws it at once.
+- Its bracketed notes turn gray and small, and its colors follow the new type.
+- Characters' names in it get their stars.
+
 ## 1.1.18 — 2026-12-19
 
 Plays: the table of contents now lists acts with their scenes under them.
