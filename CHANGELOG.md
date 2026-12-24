@@ -2,6 +2,13 @@
 
 The version shows at the top of the app, next to "PDF → EPUB". Every change to the app gets a new version here, and its commit message starts with the version (`v1.0.1: …`).
 
+## 1.1.22 — 2026-12-24
+
+Plays, in the Export step's chapter list:
+
+- Each act line now shows the scene and place lines under it, e.g. "תמונה שתיים – הרכבת להוגוורטס", so repeated "מערכה ראשונה" rows can be told apart.
+- A scene that opens without repeating its act gets a row of its own.
+
 ## 1.1.21 — 2026-12-20
 
 - In proofreading, a page picked by typing its number always opens at its top, whether it comes before or after the current page.

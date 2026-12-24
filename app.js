@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.21'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
+const APP_VERSION='1.1.22'; // bump on every change to the artifact; the same version is tagged in the GitHub repo
 {
 'use strict';
 /* ================= i18n ================= */
@@ -181,7 +181,7 @@ function tagThumb(el,p){if(p.hasText==null)return;let g=el.querySelector('.tag')
 async function detectText(){if(!pdf)return;const myPdf=pdf;for(const p of pages){if(myPdf!==pdf)return;if(p.hasText!=null)continue;
   try{const pg=await pdf.getPage(p.idx+1);const tc=await pg.getTextContent();p.hasText=usableText(tc.items.map(i=>i.str).join(''))}catch(e){p.hasText=false}
   const el=document.querySelector(`.th[data-i="${p.idx}"]`);if(el)tagThumb(el,p)}}
-function usableText(s){const ns=s.replace(/\s/g,'');if(ns.length<30)return false;const letters=(ns.match(/[א-תA-Za-z]/g)||[]).length;const bad=(ns.match(/[�-]/g)||[]).length;return letters/ns.length>0.55&&bad/ns.length<0.05}
+function usableText(s){const ns=s.replace(/\s/g,'');if(ns.length<30)return false;const letters=(ns.match(/[א-תA-Za-z]/g)||[]).length;const bad=(ns.match(/[\uFFFD-]/g)||[]).length;return letters/ns.length>0.55&&bad/ns.length<0.05}
 $('start').onclick=()=>{go('run');startRun()};
 try{const v=localStorage.getItem('p2e_tsize');if(v)$('tsize').value=v}catch(e){}
 const applyTsize=()=>{$('thumbs').style.setProperty('--tw',$('tsize').value+'px')};applyTsize();
@@ -1341,11 +1341,17 @@ function renderExport(){if(!book)return;$('etitle').value=book.title||'';$('eaut
   if(A.unsure){const d=document.createElement('div');d.className='warn';d.style.background='var(--acc-bg)';d.style.color='var(--acc)';d.textContent=t('warn_unsure',{n:fmt(A.unsure)});w.append(d)}
   const box=$('chaps');box.textContent='';
   // list every detected h1 (including merged ones) so the user can toggle
-  for(const p of pages){if(p.skip||p.status!=='done'||p.asImg)continue;p.blocks.forEach((b,bi)=>{if(b.k!=='h1')return;const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};
+  /* plays: each act line shows the scene and place lines under it, and a scene that opens without its act gets a row of its own */
+  const flat=[];for(const p of pages){if(p.skip||p.status!=='done'||p.asImg)continue;p.blocks.forEach((b,bi)=>{if(b.k!=='x'&&b.k!=='hf'&&b.k!=='fn')flat.push({p,b,bi})})}
+  const subOf=i=>{const out=[];for(let j=i+1;j<flat.length&&out.length<3;j++){const k=flat[j].b.k;if(k!=='h2'&&k!=='ct')break;out.push(flat[j].b.toks.map(w=>w.t).join(' ').replace(/\*\*/g,''))}return out.join(' – ')};
+  if(book.play)flat.forEach((f,i)=>{if(f.b.k!=='h2')return;const pv=flat[i-1];if(!pv||['h1','h2','ct'].includes(pv.b.k))return;
+    const r=document.createElement('div');r.className='chap scene';const lab=document.createElement('span');lab.className='sm';lab.textContent='↳ '+[f.b.toks.map(w=>w.t).join(' ').replace(/\*\*/g,''),subOf(i)].filter(Boolean).join(' – ');const pg=document.createElement('span');pg.className='sm mute';pg.textContent=`${t('page')} ${f.p.idx+1}`;r.append(lab,pg);f.row=r});
+  const rowsAt=new Map(flat.map((f,i)=>[f.b,i]));
+  for(const p of pages){if(p.skip||p.status!=='done'||p.asImg)continue;p.blocks.forEach((b,bi)=>{if(b.k==='h2'&&book.play){const f=flat[rowsAt.get(b)];if(f&&f.row)box.append(f.row);return}if(b.k!=='h1')return;const key=p.idx+'-'+bi;const ed=book.chapEdits[key]||{};
     const r=document.createElement('div');r.className='chap';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!ed.merge;
     const ti=document.createElement('input');ti.type='text';ti.dir='auto';ti.value=ed.title||b.toks.map(w=>w.t).join(' ');const pg=document.createElement('span');pg.className='sm mute';pg.textContent=`${t('page')} ${p.idx+1}`;
     cb.onchange=()=>{book.chapEdits[key]=Object.assign({},book.chapEdits[key],{merge:!cb.checked});saveBook()};ti.onchange=()=>{book.chapEdits[key]=Object.assign({},book.chapEdits[key],{title:ti.value.trim()});saveBook()};
-    r.append(cb,ti,pg);box.append(r)})}
+    r.append(cb,ti,pg);if(book.play){const sub=subOf(rowsAt.get(b));if(sub){const sl=document.createElement('div');sl.className='sm mute chapsub';sl.textContent=sub;r.append(sl)}}box.append(r)})}
   {const cnt={};for(const p of pages){if(p.skip||p.status!=='done')continue;for(const b of p.blocks)if(LAYK.includes(b.k))cnt[b.k]=(cnt[b.k]||0)+1}
     const ls=$('laysum');ls.textContent='';book.layoutOff=book.layoutOff||{};
     for(const k of LAYK){const l=document.createElement('label');l.className='inline';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!book.layoutOff[k];
